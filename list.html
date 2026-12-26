@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 목록</title>
+<meta name="claude:search" content="2027 버킷리스트 전체를 번호 순으로 보여주는 목록 위젯. 전체, 진행중, 시작 전, 달성 탭으로 거르고, 줄마다 상태 색 번호, 이름, 카테고리, 진행 바, 디데이가 보이며 누르면 노션 페이지가 열린다. 겨울 눈 테마와 제주고딕.">
+<link rel="stylesheet" href="common.css">
+<style>
+.w{height:100%;display:flex;flex-direction:column}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--box)}
+.tabs button{min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--box);font-size:13px;color:var(--sub)}
+.tabs button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.tabs b{font-weight:400;margin-left:4px;opacity:.75}
+ol{list-style:none;padding:4px 12px 8px;flex:1}
+li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:9px 4px;border-bottom:1px dashed var(--line)}
+li:last-child a{border-bottom:0}
+li a:hover{background:#f6f8fb}
+.nm{display:flex;align-items:center;gap:6px;min-width:0}
+.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm.done span{color:var(--sub);text-decoration:line-through}
+.dd{font-size:12px;color:var(--sub);white-space:nowrap}
+.dd.soon{color:var(--red)}
+.bar{grid-column:2/4}
+.foot{padding:6px 12px 10px;text-align:right}
+@media(max-width:420px){.nm .cat{display:none}}
+</style>
+</head>
+<body>
+<div class="w box">
+  <div class="tabs" id="tabs" role="group" aria-label="상태로 거르기"></div>
+  <ol class="scroll-y" id="list"><li class="empty">불러오는 중…</li></ol>
+  <p class="foot updated" id="upd"></p>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const q = new URLSearchParams(location.search);
+let all = [], filt = q.get('show') || '전체';
+const tabs = document.getElementById('tabs'), list = document.getElementById('list');
+function draw() {
+  const n = s => all.filter(it => s === '전체' || it.status === s).length;
+  tabs.innerHTML = ['전체', '진행중', '시작 전', '달성'].map(s => `<button type="button" data-s="${s}" aria-pressed="${s === filt}">${s}<b>${n(s)}</b></button>`).join('');
+  const rows = all.filter(it => filt === '전체' || it.status === filt);
+  list.innerHTML = rows.length ? rows.map(it => {
+    const g = BL.goal(it), left = g ? BL.days(BL.today, BL.P(g)) : null, c = BL.cls(it.status);
+    const tail = it.status === '달성' ? '✓ ' + (it.done ? BL.md(it.done) : '달성') : g ? BL.dday(g) : '';
+    return `<li><a href="${BL.esc(it.url)}" target="_blank" rel="noopener">
+      <span class="num ${c}">${it.n ?? ''}</span>
+      <span class="nm ${c}"><span>${BL.esc(it.name)}</span><i class="cat" style="--c:${BL.catColor(it.cat)};font-style:normal">${BL.esc(it.cat)}</i></span>
+      <span class="dd ${left !== null && left >= 0 && left <= 30 && it.status !== '달성' ? 'soon' : ''}">${tail}</span>
+      <span class="bar ${c}"><i style="width:${Math.round(it.p * 100)}%"></i></span></a></li>`;
+  }).join('') : `<li class="empty">${filt === '달성' ? '아직 달성한 버킷리스트가 없어요. 첫 칸을 채워봐요!' : '해당하는 버킷리스트가 없어요.'}</li>`;
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) { filt = b.dataset.s; draw(); } });
+BL.load().then(d => { all = d.items; draw(); document.getElementById('upd').textContent = BL.ago(d.updated); })
+  .catch(() => { list.innerHTML = '<li class="empty">데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</li>'; });
+}
+</script>
+</body>
+</html>

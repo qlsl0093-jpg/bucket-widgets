@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 현황</title>
+<meta name="claude:search" content="버킷리스트 달성 현황을 달성 개수와 전체 개수, 전체 진행률 막대로 크게 보여주고, 지금 진행중인 버킷리스트와 다가오는 체크리스트 마감을 목록으로 보여주는 세로 위젯. 겨울 눈 테마와 제주고딕.">
+<link rel="stylesheet" href="common.css">
+<style>
+.w{height:100%;display:grid;gap:12px;align-content:start;padding:2px}
+section{padding:14px 14px 12px}
+h2{font-weight:400;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:12px;color:var(--sub)}
+.big{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:4px 0 2px}
+.big b{font-weight:400;font-size:42px;line-height:1;color:var(--main)}
+.big span{font-size:22px;color:var(--sub)}
+.cap{text-align:center;font-size:12px;color:var(--sub);margin-bottom:10px}
+.pct{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:5px}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}
+.cnt div{padding:6px 2px;border-radius:10px;background:#f6f8fb}
+.cnt b{display:block;font-weight:400;font-size:18px;line-height:1.3}
+.cnt span{font-size:12px;color:var(--sub)}
+.cnt .ing b{color:var(--main)}.cnt .done b{color:var(--key)}
+ul{list-style:none}
+li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+li:last-child a{border-bottom:0}
+li a:hover .t{color:var(--main)}
+.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d{font-size:12px;color:var(--sub);white-space:nowrap}
+.d.soon{color:var(--red)}
+.s{grid-column:1/-1;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="w" id="w"><p class="empty box">불러오는 중…</p></div>
+<script src="common.js"></script>
+<script>
+{
+const w = document.getElementById('w');
+BL.load().then(d => {
+  const it = d.items, n = it.length;
+  const c = s => it.filter(x => x.status === s).length;
+  const avg = n ? it.reduce((a, x) => a + x.p, 0) / n : 0;
+  const doing = it.filter(x => x.status === '진행중').sort((a, b) => (BL.goal(a) || '9').localeCompare(BL.goal(b) || '9'));
+  const dl = (d.deadlines || []).slice(0, 6);
+  const soon = s => { const k = BL.days(BL.today, BL.P(s)); return k >= 0 && k <= 14; };
+  w.innerHTML = `
+  <section class="box">
+    <h2>📊 달성 현황<small>${BL.ago(d.updated)}</small></h2>
+    <div class="big"><b>${c('달성')}</b><span>/ ${n}</span></div>
+    <p class="cap">달성한 버킷리스트</p>
+    <div class="bar"><i style="width:${(avg * 100).toFixed(1)}%"></i></div>
+    <div class="pct"><span>전체 진행률</span><span>${Math.round(avg * 100)}%</span></div>
+    <div class="cnt"><div><b>${c('시작 전')}</b><span>시작 전</span></div><div class="ing"><b>${c('진행중')}</b><span>진행중</span></div><div class="done"><b>${c('달성')}</b><span>달성</span></div></div>
+  </section>
+  <section class="box">
+    <h2>🔥 지금 진행중<small>${doing.length}개</small></h2>
+    ${doing.length ? `<ul>${doing.map(x => `<li><a href="${BL.esc(x.url)}" target="_blank" rel="noopener">
+      <span class="t">${BL.esc(x.name)}</span><span class="d">${Math.round(x.p * 100)}%${BL.goal(x) ? ' · ' + BL.dday(BL.goal(x)) : ''}</span>
+      <span class="bar"><i style="width:${Math.round(x.p * 100)}%"></i></span></a></li>`).join('')}</ul>` : '<p class="empty">진행중인 버킷리스트가 없어요. 체크리스트를 하나 체크하면 여기에 나타나요.</p>'}
+  </section>
+  <section class="box">
+    <h2>⏰ 다가오는 마감<small>${(d.deadlines || []).length}개</small></h2>
+    ${dl.length ? `<ul>${dl.map(x => `<li><a href="${BL.esc(x.url)}" target="_blank" rel="noopener">
+      <span class="t">${BL.esc(x.name)}</span><span class="d ${soon(x.due) ? 'soon' : ''}">${BL.md(x.due)} · ${BL.dday(x.due)}</span>
+      <span class="s">${BL.esc(x.bucket)}</span></a></li>`).join('')}</ul>` : '<p class="empty">마감일이 있는 할 일이 없어요. 체크리스트에 마감일을 넣으면 여기에 모여요.</p>'}
+  </section>`;
+}).catch(() => { w.innerHTML = '<p class="empty box">데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>'; });
+}
+</script>
+</body>
+</html>

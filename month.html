@@ -59,13 +59,12 @@ h1{font-size:clamp(13px,5vw,19px);font-weight:400;letter-spacing:.16em;color:var
 </div>
 <script>
 {
-/* ===== 목표일 (나중에 노션에서 자동으로 가져올 부분, 지금은 예시) ===== */
-const targets = ['2026-12-24', '2027-01-31', '2027-04-25', '2027-06-30'];
-/* ===================================================================== */
+/* 목표일: 노션 데이터(data.json)에서 버킷리스트 목표 달성일과 체크리스트 마감일을 가져와 점으로 찍어요 */
+let targets = [], names = {};
 const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const K = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const marks = new Set(targets);
+let marks = new Set();
 let y = today.getFullYear(), m = today.getMonth();
 
 function draw() {
@@ -77,7 +76,8 @@ function draw() {
   const cells = Array.from({length: weeks * 7}, (_, i) => {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), w = d.getDay();
     const cls = ['c', 's' + w, d.getMonth() !== m ? 'o' : '', +d === +today ? 't' : ''].join(' ');
-    return `<div class="${cls}"><span>${d.getDate()}</span>${marks.has(K(d)) ? '<i></i>' : ''}</div>`;
+    const k = K(d), t = names[k] ? ` title="${names[k].join(', ').replace(/[&<>"']/g, '')}"` : '';
+    return `<div class="${cls}"${t}><span>${d.getDate()}</span>${marks.has(k) ? '<i></i>' : ''}</div>`;
   }).join('');
   document.getElementById('grid').innerHTML = head + cells;
 }
@@ -85,6 +85,13 @@ const move = k => { m += k; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++
 document.getElementById('prev').onclick = () => move(-1);
 document.getElementById('next').onclick = () => move(1);
 draw();
+fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  const add = (s, n) => { if (!s) return; const k = s.slice(0, 10); (names[k] = names[k] || []).push(n); };
+  d.items.forEach(it => add(it.status === '달성' ? null : (it.target || it.end), it.name));
+  (d.deadlines || []).forEach(x => add(x.due, x.name));
+  marks = new Set(Object.keys(names)); draw();
+}).catch(() => {});
 }
 </script>
 </body>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 빙고</title>
+<meta name="claude:search" content="버킷리스트를 번호 칸으로 채운 빙고판 위젯. 전체 빙고판과 카테고리별 작은 빙고판 두 가지로 볼 수 있고, 시작 전은 빈 동그라미, 진행중은 파란 점선, 달성은 파란 도장으로 표시된다. 칸을 누르면 노션 페이지가 열린다.">
+<link rel="stylesheet" href="common.css">
+<style>
+.w{height:100%;display:flex;flex-direction:column;padding:12px 14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:10px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub)}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--line);background:var(--box)}
+.lg i.ing{border:1.5px dashed var(--main)}
+.lg i.done{border-color:var(--main);background:var(--main)}
+.tg{display:flex;gap:4px}
+.tg button{min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--box);font-size:12px;color:var(--sub)}
+.tg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.body{flex:1}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,10),minmax(0,1fr));gap:8px}
+.c{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);background:var(--box);color:var(--sub);font-size:clamp(11px,2.4vw,15px);transition:transform .12s}
+.c:hover{transform:scale(1.08)}
+.c.ing{border:1.5px dashed var(--main);color:var(--main);background:#f5f8fc}
+.c.done{border-color:var(--main);background:var(--main);color:#fff}
+.c.done::after{content:"";position:absolute;inset:-4px;border:2px solid var(--main);border-radius:50%;opacity:.3}
+.c.blank{border-style:dotted;opacity:.45;pointer-events:none}
+.tip{position:fixed;z-index:3;pointer-events:none;max-width:220px;padding:5px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:12px;line-height:1.5;opacity:0;transition:opacity .1s}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cg{padding:10px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe}
+.cg h3{display:flex;align-items:center;justify-content:space-between;font-weight:400;font-size:13px;margin-bottom:8px}
+.cg h3 span{font-size:12px;color:var(--sub)}
+.cg .grid{--cols:3;gap:6px}
+@media (prefers-reduced-motion:reduce){.c,.tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="w box">
+  <div class="top">
+    <div class="lg"><span><i></i>시작 전</span><span><i class="ing"></i>진행중</span><span><i class="done"></i>달성</span></div>
+    <div class="tg" role="group" aria-label="빙고판 고르기"><button type="button" data-m="all">전체</button><button type="button" data-m="cat">카테고리별</button></div>
+  </div>
+  <div class="body scroll-y" id="body"><p class="empty">불러오는 중…</p></div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="common.js"></script>
+<script>
+{
+const q = new URLSearchParams(location.search);
+let mode = q.get('mode') === 'cat' ? 'cat' : 'all', items = [];
+const MAX = +(q.get('max') || 50);  /* 전체 빙고판 칸 수 (버킷리스트 최대 50개) */
+const body = document.getElementById('body'), tip = document.getElementById('tip');
+const cell = it => `<a class="c ${BL.cls(it.status)}" href="${BL.esc(it.url)}" target="_blank" rel="noopener" data-name="${BL.esc((it.n ?? '') + '. ' + it.name + ' · ' + it.status + ' ' + Math.round(it.p * 100) + '%')}" aria-label="${BL.esc(it.name)} ${it.status}">${it.status === '달성' ? '✓' : it.n ?? ''}</a>`;
+function draw() {
+  document.querySelectorAll('.tg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  if (!items.length) { body.innerHTML = '<p class="empty">아직 버킷리스트가 없어요.</p>'; return; }
+  if (mode === 'all') {
+    const blanks = Math.max(0, Math.min(MAX, Math.ceil(items.length / 10) * 10) - items.length);
+    body.innerHTML = `<div class="grid">${items.map(cell).join('')}${'<span class="c blank"></span>'.repeat(blanks)}</div>`;
+  } else {
+    const groups = {};
+    items.forEach(it => (groups[it.cat] = groups[it.cat] || []).push(it));
+    body.innerHTML = `<div class="cats">${Object.entries(groups).sort((a, b) => b[1].length - a[1].length).map(([c, list]) => {
+      const done = list.filter(it => it.status === '달성').length;
+      const pad = (3 - list.length % 3) % 3;
+      return `<section class="cg"><h3><i class="cat" style="--c:${BL.catColor(c)};font-style:normal">${BL.esc(c)}</i><span>${done} / ${list.length}</span></h3>
+        <div class="grid">${list.map(cell).join('')}${'<span class="c blank"></span>'.repeat(pad)}</div></section>`;
+    }).join('')}</div>`;
+  }
+}
+document.querySelector('.tg').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) { mode = b.dataset.m; draw(); } });
+body.addEventListener('mouseover', e => {
+  const a = e.target.closest('a.c'); if (!a) { tip.style.opacity = 0; return; }
+  tip.textContent = a.dataset.name; tip.style.opacity = 1;
+  const r = a.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 6, Math.max(6, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+  tip.style.top = (r.top - tip.offsetHeight - 6 < 4 ? r.bottom + 6 : r.top - tip.offsetHeight - 6) + 'px';
+});
+body.addEventListener('mouseleave', () => tip.style.opacity = 0);
+BL.load().then(d => { items = d.items; draw(); }).catch(() => { body.innerHTML = '<p class="empty">데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>'; });
+}
+</script>
+</body>
+</html>

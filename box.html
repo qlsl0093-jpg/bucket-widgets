@@ -38,8 +38,8 @@ body.plain{background:transparent}
 <div class="box" id="box"></div>
 <script>
 {
-/* ===== 기본 문구 (주소 뒤 ?a=첫줄&b=둘째줄 로 바꿀 수 있어요) =====
-   [단어] → 갈색 강조, {D} → D-370 처럼 디데이, {N} → 남은 날 수
+/* ===== 문구: 노션 '메인보드 문구' 표 → (없으면) 주소 뒤 ?a=첫줄&b=둘째줄 → (없으면) 아래 기본 문구 =====
+   [단어] → 빨간색 강조, {D} → D-370 처럼 디데이, {N} → 남은 날 수
    leaf=0 → 나뭇잎 무늬 끄기, bg=0 → 바깥 바탕 투명 */
 const DEFAULT_A = '[2027 버킷리스트]는';
 const DEFAULT_B = '하나씩 채워가고 있어요! {D}';
@@ -51,8 +51,11 @@ const left = Math.round((END - today) / 864e5);
 const dd = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + -left;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => esc(s).replace(/\{D\}/g, dd).replace(/\{N\}/g, String(Math.max(left, 0))).replace(/\[([^\]]+)\]/g, '<b>$1</b>');
-const lines = [q.get('a') ?? DEFAULT_A, q.get('b') ?? DEFAULT_B].filter(s => s.trim());
-document.getElementById('box').innerHTML = lines.map(fmt).join('<br>');
+const show = (a, b) => { document.getElementById('box').innerHTML = [a, b].filter(s => s && s.trim()).map(fmt).join('<br>'); };
+const fallback = () => show(q.get('a') ?? DEFAULT_A, q.get('b') ?? DEFAULT_B);
+fallback();
+fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && d.message && (d.message.a || d.message.b)) show(d.message.a, d.message.b); }).catch(() => {});
 
 if (q.get('bg') === '0') document.body.classList.add('plain');
 if (q.get('leaf') !== '0' && q.get('bg') !== '0') {
