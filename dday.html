@@ -4,43 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버킷리스트 디데이</title>
-<meta name="claude:search" content="2027년 12월 31일까지 남은 날을 차분한 파란색 D-숫자 하나로 크게 보여주는 디데이 위젯.">
+<meta name="claude:search" content="2027년 12월 31일까지 남은 날을 플립 시계처럼 숫자 카드가 위에서 아래로 넘어가며 보여주는 디데이 위젯. 굵고 좁은 Bebas Neue 글씨.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
-
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=block">
 <style>
-@font-face{font-family:"Seoul Namsan";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/SeoulNamsanM.woff") format("woff");font-display:swap}
-/* ===== 디자인 바꾸는 곳 ===== */
+/* ===== 디자인 바꾸는 곳 (기본 b 눈 카드 · 주소 뒤 ?s=a 밤 카드, ?s=c 파랑 카드) ===== */
 :root{
-  color-scheme:light;                     /* 항상 밝은 버전 */
-  --bg:transparent;                       /* 배경: 투명 (색을 넣고 싶으면 light-dark(#ffffff,#191919)) */
-  --accent:light-dark(#6f8fb8,#9db6e0);   /* D-숫자 색 (겨울 눈: 차분한 파랑) */
-  --size:min(28vw,80vh,180px);            /* D-숫자 크기: 칸 폭·높이에 맞춰 자동으로 (찌그러짐 방지) */
-  --align:center;                         /* 정렬: flex-start(왼쪽) | center | flex-end(오른쪽) */
-  --head:"Bebas Neue","Seoul Namsan","Apple SD Gothic Neo",sans-serif;  /* 포스터 느낌 굵은 좁은 글씨 */
-  --ls:0.04em;                            /* 자간 */
+  color-scheme:light;
+  --bg:transparent;
+  --font:"Bebas Neue","Apple SD Gothic Neo",sans-serif;
+  --accent:#6f8fb8;        /* D- 글자 */
+  --card:#2f3440;          /* 카드 */
+  --card2:#3a404d;         /* 카드 아래쪽 (살짝 밝게) */
+  --digit:#ffffff;         /* 카드 숫자 */
+  --edge:transparent;      /* 카드 테두리 */
+  --seam:rgba(0,0,0,.35);  /* 가운데 접힌 선 */
+  --h:min(25vw,72vh,110px);/* 카드 높이: 칸 폭·높이에 맞춰 자동 */
 }
-/* ========================== */
-:root[data-theme=light]{color-scheme:light}
+:root[data-s=b]{--card:#ffffff;--card2:#f4f7fb;--digit:#6f8fb8;--edge:#d5dce6;--seam:#d5dce6}
+:root[data-s=c]{--card:#6f8fb8;--card2:#7d9ac0;--digit:#ffffff;--edge:transparent;--seam:rgba(31,45,70,.28);--accent:#d46a6a}
+/* ============================================================ */
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:var(--align);padding:8px 4vw}
-.dd{font:400 var(--size)/1 var(--head);color:var(--accent);letter-spacing:var(--ls);white-space:nowrap}
+body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px 3vw}
+.flip{display:flex;align-items:center;gap:calc(var(--h)*.06);font-family:var(--font);line-height:1}
+.label{font-size:calc(var(--h)*.8);padding-top:calc(var(--h)*.05);color:var(--accent);letter-spacing:.02em;margin-right:calc(var(--h)*.04)}
+.card{position:relative;width:calc(var(--h)*.6);height:var(--h);perspective:calc(var(--h)*4);border-radius:calc(var(--h)*.09)}
+.half,.flap{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--card);border:1px solid var(--edge);backface-visibility:hidden}
+.top,.ft{top:0;border-radius:calc(var(--h)*.09) calc(var(--h)*.09) 0 0;border-bottom:0}
+.bot,.fb{bottom:0;background:var(--card2);border-radius:0 0 calc(var(--h)*.09) calc(var(--h)*.09);border-top:0}
+.half span,.flap span{position:absolute;left:0;right:0;height:var(--h);display:grid;place-items:center;font-size:calc(var(--h)*.99);color:var(--digit);padding-top:calc(var(--h)*.07)}
+.top span,.ft span{top:0}
+.bot span,.fb span{bottom:0}
+.card::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(1px,calc(var(--h)*.012));background:var(--seam);transform:translateY(-50%);z-index:3}
+.ft{transform-origin:50% 100%;z-index:2;animation:ft .32s ease-in forwards;animation-delay:var(--d)}
+.fb{transform-origin:50% 0;z-index:2;transform:rotateX(90deg);animation:fb .32s ease-out forwards;animation-delay:calc(var(--d) + .32s)}
+@keyframes ft{to{transform:rotateX(-90deg)}}
+@keyframes fb{to{transform:rotateX(0)}}
+@media (prefers-reduced-motion:reduce){.ft,.fb{display:none}}
 </style>
 </head>
 <body>
-<div class="dd" id="dd">D-</div>
+<div class="flip" id="f" role="img"></div>
 <script>
 {
 /* ===== 날짜 바꾸는 곳 ===== */
 const END = new Date(2027, 11, 31);  /* 목표 마감일 (월은 0부터: 11 = 12월) */
 /* ======================== */
+const q = new URLSearchParams(location.search);
+document.documentElement.dataset.s = q.get('s') || 'b';
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const left = Math.round((END - today) / 864e5);
-const el = document.getElementById('dd');
-el.textContent = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + -left;
-el.title = '2027.12.31까지';
+const f = document.getElementById('f');
+f.title = '2027.12.31까지';
+const label = left > 0 ? 'D-' : left === 0 ? 'D-' : 'D+';
+const to = left === 0 ? 'DAY' : String(Math.abs(left));
+const from = left === 0 ? 'DAY' : String(Math.abs(left) + (left > 0 ? 1 : -1)).padStart(to.length, ' ').slice(-to.length);
+f.setAttribute('aria-label', label + to + ' (2027년 12월 31일까지)');
+const card = (o, n, i) => o === n
+  ? `<div class="card"><div class="half top"><span>${n}</span></div><div class="half bot"><span>${n}</span></div></div>`
+  : `<div class="card" style="--d:${.25 + i * .12}s"><div class="half top"><span>${n}</span></div><div class="half bot"><span>${o}</span></div>`
+    + `<div class="flap ft"><span>${o}</span></div><div class="flap fb"><span>${n}</span></div></div>`;
+f.innerHTML = `<span class="label" aria-hidden="true">${label}</span>` + [...to].map((n, i) => card(from[i], n, i)).join('');
+/* 누르면 다시 넘어가요 */
+f.addEventListener('click', () => { const h = f.innerHTML; f.innerHTML = ''; requestAnimationFrame(() => f.innerHTML = h); });
 }
 </script>
 </body>
