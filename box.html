@@ -13,7 +13,7 @@
 /* ===== 디자인 바꾸는 곳 (겨울 눈 테마) ===== */
 :root{
   color-scheme:light;                     /* 항상 밝은 버전 */
-  --bg:light-dark(#f8fafc,#1a1d24);       /* 바깥 바탕 (차가운 흰색) */
+  --bg:transparent;                       /* 바깥 바탕: 없음 (노션 바탕이 보이게) */
   --leaf:light-dark(#dfe7f1,#2a303b);     /* 눈송이 무늬 */
   --box:light-dark(#ffffff,#22262e);      /* 박스 안쪽 */
   --line:light-dark(#d5dce6,#454c5a);     /* 박스 테두리 */
@@ -26,11 +26,11 @@
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);letter-spacing:var(--ls);overflow:hidden;display:grid;place-items:center;padding:14px 16px}
+body{background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);letter-spacing:var(--ls);overflow:hidden;display:grid;padding:1px}
 body.plain{background:transparent}
 .leaves{position:fixed;inset:0;pointer-events:none}
 .leaves svg{position:absolute;width:18px;height:18px;fill:none;stroke:var(--leaf);stroke-width:2;stroke-linecap:round}
-.box{position:relative;width:100%;max-width:520px;padding:16px 22px;background:var(--box);border:1px solid var(--line);text-align:center;word-break:keep-all}
+.box{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:12px 18px;background:var(--box);border:1px solid var(--line);text-align:center;word-break:keep-all}
 .box b{font-weight:400;color:var(--key)}
 </style>
 </head>
@@ -41,7 +41,7 @@ body.plain{background:transparent}
 {
 /* ===== 문구: 노션 '메인보드 문구' 표 → (없으면) 주소 뒤 ?a=첫줄&b=둘째줄 → (없으면) 아래 기본 문구 =====
    [단어] → 빨간색 강조, {D} → D-370 처럼 디데이, {N} → 남은 날 수
-   leaf=0 → 나뭇잎 무늬 끄기, bg=0 → 바깥 바탕 투명 */
+   leaf=1 → 바깥 눈송이 무늬 켜기 */
 const DEFAULT_A = '[2027 버킷리스트]는';
 const DEFAULT_B = '하나씩 채워가고 있어요! {D}';
 const END = new Date(2027, 11, 31);
@@ -59,7 +59,7 @@ fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then
   .then(d => { if (d && d.message && (d.message.a || d.message.b)) show(d.message.a, d.message.b); }).catch(() => {});
 
 if (q.get('bg') === '0') document.body.classList.add('plain');
-if (q.get('leaf') !== '0' && q.get('bg') !== '0') {
+if (q.get('leaf') === '1') {  /* 눈송이 무늬는 ?leaf=1 일 때만 */
   /* 직접 그린 눈송이. 자리와 각도는 고정 (새로고침해도 같음) */
   const spots = [[4,14,-30],[88,8,25],[12,78,40],[93,70,-20],[50,6,10],[30,92,-45],[72,90,30]];
   const leaf = '<path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M10 2l-2 2m2-2 2 2M10 18l-2-2m2 2 2-2"/>';
