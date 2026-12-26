@@ -52,7 +52,8 @@ const nameOf = {};
 for (const r of bucketRows) nameOf[plainId(r.id)] = text(r.properties['버킷리스트']);
 for (const t of taskRows) {
   const p = t.properties;
-  const done = !!p['완료']?.checkbox;
+  /* 완료 체크 칸: 이름을 바꾸거나 지워도 찾도록 체크박스 칸을 직접 찾아요 */
+  const done = !!(p['완료'] ?? Object.values(p).find(v => v?.type === 'checkbox'))?.checkbox;
   const due = date(p['마감일'])?.start || null;
   for (const rel of p['버킷리스트']?.relation || []) {
     const k = plainId(rel.id);
@@ -129,11 +130,14 @@ async function toFileValue(img, title) {
   const file = await fetch(img.file.url); if (!file.ok) throw new Error(`사진 내려받기 실패 ${file.status}`);
   const type = file.headers.get('content-type') || 'image/png';
   const name = (new URL(img.file.url).pathname.split('/').pop() || 'photo.png').slice(0, 90);
-  const up = await api('file_uploads', { method: 'POST', body: JSON.stringify({ filename: name, content_type: type }) });
+  /* 파일 올리기는 새 API 버전에서만 허용되는 경우가 있어서, 막히면 새 버전으로 한 번 더 시도해요 */
+  let ver = '2022-06-28';
+  let up = await api('file_uploads', { method: 'POST', body: JSON.stringify({ filename: name, content_type: type }) });
+  if (up.status === 403 || up.status === 400) { ver = '2025-09-03'; up = await api('file_uploads', { method: 'POST', headers: { 'Notion-Version': ver }, body: JSON.stringify({ filename: name, content_type: type }) }); }
   if (!up.ok) throw new Error(`올리기 준비 실패 ${up.status}: ${await up.text()}`);
   const { id } = await up.json();
   const form = new FormData(); form.append('file', new Blob([await file.arrayBuffer()], { type }), name);
-  const sent = await api(`file_uploads/${id}/send`, { method: 'POST', body: form });
+  const sent = await api(`file_uploads/${id}/send`, { method: 'POST', headers: { 'Notion-Version': ver }, body: form });
   if (!sent.ok) throw new Error(`사진 올리기 실패 ${sent.status}: ${await sent.text()}`);
   return { type: 'file_upload', name, file_upload: { id } };
 }
