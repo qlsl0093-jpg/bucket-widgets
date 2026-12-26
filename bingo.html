@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버킷리스트 빙고</title>
-<meta name="claude:search" content="버킷리스트를 번호 칸으로 채운 빙고판 위젯. 전체 빙고판과 카테고리별 작은 빙고판 두 가지로 볼 수 있고, 노트에 그린 빙고판처럼 네모 칸에 번호를 쓰고, 진행중은 파란 점선 동그라미, 달성하면 빨간 X가 그어진다. 칸을 누르면 노션 페이지가 열린다.">
+<meta name="claude:search" content="버킷리스트를 번호 칸으로 채운 빙고판 위젯. 전체 빙고판과 카테고리별 작은 빙고판 두 가지로 볼 수 있고, 노트에 그린 빙고판처럼 네모 칸에 번호를 쓰고, 달성하면 빨간 X가 그어진다. 칸을 누르면 노션 페이지가 열린다.">
 <link rel="stylesheet" href="common.css">
 <style>
 /* 노션 기본 글꼴과 같게 (통일감) */
@@ -24,8 +24,6 @@ h1{width:100%;font-weight:400;font-size:17px;margin-bottom:2px}
 /* 칸: 노트에 그린 빙고판처럼 네모 칸 + 굵은 선. 달성하면 X */
 .c{position:relative;aspect-ratio:1;display:grid;place-items:center;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:var(--box);color:var(--ink);font-size:clamp(11px,2.4vw,15px);letter-spacing:0;transition:background .12s}
 .c:hover{background:var(--soft)}
-.c.ing{color:var(--main)}
-.c.ing::before{content:"";position:absolute;inset:18%;border:1.5px dashed var(--main);border-radius:50%}
 .c.done{color:var(--sub)}
 .c.done svg{position:absolute;inset:10%;width:80%;height:80%;overflow:visible;fill:none;stroke:var(--red);stroke-width:.75;opacity:.9;stroke-linecap:round}
 .c.blank{pointer-events:none}
@@ -44,7 +42,7 @@ body.bare .top{display:none}  /* ?bare=1 → 제목·범례·버튼 숨기고 �
 <div class="w">
   <div class="top">
     <h1 id="ttl">🎯 목록 빙고</h1>
-    <div class="lg"><span><i></i>시작 전</span><span><i class="ing"></i>진행중</span><span><i class="done"></i>달성</span></div>
+    <div class="lg"><span><i></i>시작 전</span><span><i class="done"></i>달성</span></div>
     <div class="tg" role="group" aria-label="빙고판 고르기"><button type="button" data-m="all">전체</button><button type="button" data-m="cat">카테고리별</button></div>
   </div>
   <div class="body scroll-y" id="body"><p class="empty">불러오는 중…</p></div>
@@ -56,7 +54,7 @@ body.bare .top{display:none}  /* ?bare=1 → 제목·범례·버튼 숨기고 �
 const q = new URLSearchParams(location.search);
 let mode = q.get('mode') === 'cat' ? 'cat' : 'all', items = [];
 const MAX = +(q.get('max') || 50);
-const SIZE = +(q.get('size') || 9);  /* 전체 빙고판 한 변 칸 수 (?size=9) */
+const SIZE = +(q.get('size') || 6);  /* 전체 빙고판 한 변 칸 수 (?size=6) */
 if (q.get('bare') === '1') document.body.classList.add('bare');
 /* 카테고리별 빙고판 순서: 노션 '카테고리' 보기와 같게 */
 const ORDER = ['건강','경험','관계','기록','기타','돈','배움','여행','커리어'];
@@ -68,7 +66,7 @@ function draw() {
   document.querySelectorAll('.tg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
   if (!items.length) { body.innerHTML = '<p class="empty">아직 버킷리스트가 없어요.</p>'; return; }
   if (mode === 'all') {
-    const blanks = Math.max(0, Math.max(SIZE * SIZE, Math.ceil(items.length / SIZE) * SIZE) - items.length);  /* 전체 빙고: 9×9 = 81칸, 빈칸은 별 */
+    const blanks = Math.max(0, Math.max(SIZE * SIZE, Math.ceil(items.length / SIZE) * SIZE) - items.length);  /* 전체 빙고: 6×6 = 36칸, 빈칸은 별 */
     body.innerHTML = `<div class="grid" style="--cols:${SIZE}">${items.map(cell).join('')}${STAR.repeat(blanks)}</div>`;
   } else {
     const groups = {};

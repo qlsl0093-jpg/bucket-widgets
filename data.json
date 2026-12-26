@@ -1,40 +1,8 @@
 {
- "updated": "2026-12-26T04:10:00Z",
+ "updated": "2026-12-26T06:00:00Z",
  "items": [
   {
-   "n": 2,
-   "name": "(예시) 책 30권 읽기",
-   "cat": "배움·자기계발",
-   "status": "진행중",
-   "p": 0.1,
-   "tasks": {
-    "done": 3,
-    "total": 30
-   },
-   "start": "2027-01-01",
-   "end": "2027-12-31",
-   "target": "2027-12-31",
-   "done": null,
-   "url": "https://app.notion.com/p/442ef39b75e4817f9185f3f0f8f24be8"
-  },
-  {
-   "n": 3,
-   "name": "(예시) 컴활 1급 따기",
-   "cat": "커리어",
-   "status": "달성",
-   "p": 1.0,
-   "tasks": {
-    "done": 4,
-    "total": 4
-   },
-   "start": "2027-01-01",
-   "end": "2027-06-30",
-   "target": "2027-06-30",
-   "done": "2027-01-07",
-   "url": "https://app.notion.com/p/442ef39b75e4815b980de8bb6d94e7a5"
-  },
-  {
-   "n": 5,
+   "n": 1,
    "name": "해외 로드 트립",
    "cat": "여행",
    "status": "시작 전",
@@ -50,13 +18,13 @@
    "url": "https://app.notion.com/p/442ef39b75e480d69e4cc1a9ca09739a"
   },
   {
-   "n": 6,
+   "n": 2,
    "name": "테니스 배우기",
-   "cat": "건강·운동",
-   "status": "진행중",
-   "p": 0.667,
+   "cat": "건강",
+   "status": "달성",
+   "p": 1.0,
    "tasks": {
-    "done": 2,
+    "done": 3,
     "total": 3
    },
    "start": "2026-12-22",
@@ -66,9 +34,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480fba7bedd90a151f9ae"
   },
   {
-   "n": 7,
+   "n": 3,
    "name": "디지털 디톡스, 스크린 타임 줄이기",
-   "cat": "배움·자기계발",
+   "cat": "배움",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -82,7 +50,7 @@
    "url": "https://app.notion.com/p/442ef39b75e48019991ce8d4d2be5617"
   },
   {
-   "n": 8,
+   "n": 4,
    "name": "주 1회 부모님과 영상통화",
    "cat": "관계",
    "status": "시작 전",
@@ -98,9 +66,9 @@
    "url": "https://app.notion.com/p/442ef39b75e48090ae23dfa61a4f83ab"
   },
   {
-   "n": 9,
+   "n": 5,
    "name": "수영 반환점 도는 법 배우기",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -114,9 +82,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480569bd6d83bfe7d1e44"
   },
   {
-   "n": 10,
+   "n": 6,
    "name": "자기계발 모임 운영",
-   "cat": "배움·자기계발",
+   "cat": "배움",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -130,41 +98,41 @@
    "url": "https://app.notion.com/p/442ef39b75e480be917cfd75a8c2f276"
   },
   {
-   "n": 11,
-   "name": "howtosayit 꾸준히 운영",
-   "cat": "배움·자기계발",
-   "status": "시작 전",
-   "p": 0,
+   "n": 7,
+   "name": "ʜᴏᴡᴛᴏꜱᴀʏɪᴛ 꾸준히 운영",
+   "cat": "배움",
+   "status": "진행중",
+   "p": 0.077,
    "tasks": {
-    "done": 0,
-    "total": 0
+    "done": 1,
+    "total": 13
    },
-   "start": null,
+   "start": "2026-12-26",
    "end": null,
-   "target": null,
+   "target": "2027-12-25",
    "done": null,
    "url": "https://app.notion.com/p/442ef39b75e480269b88cdfcb22b3bca"
   },
   {
-   "n": 12,
+   "n": 8,
    "name": "완전 선명한 11자 복근 만들기",
-   "cat": "건강·운동",
-   "status": "시작 전",
+   "cat": "건강",
+   "status": "진행중",
    "p": 0,
    "tasks": {
     "done": 0,
     "total": 0
    },
-   "start": null,
+   "start": "2026-12-05",
    "end": null,
-   "target": null,
+   "target": "2027-04-01",
    "done": null,
    "url": "https://app.notion.com/p/442ef39b75e480f9a879c090062b4830"
   },
   {
-   "n": 13,
+   "n": 9,
    "name": "루틴 앱 ‘유료’ 출시하기",
-   "cat": "돈·재테크",
+   "cat": "돈",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -178,9 +146,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480f399c7e51bb0c92d5c"
   },
   {
-   "n": 14,
+   "n": 10,
    "name": "WSJ 제목 타파하기 !!뉴스영어!!",
-   "cat": "배움·자기계발",
+   "cat": "배움",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -194,9 +162,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480dc95d7ecb600eb0eed"
   },
   {
-   "n": 15,
+   "n": 11,
    "name": "여름 버킷리스트 만들기 (4~8월)",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -210,9 +178,9 @@
    "url": "https://app.notion.com/p/442ef39b75e48031a775ecedf38091eb"
   },
   {
-   "n": 16,
+   "n": 12,
    "name": "영어 쉐도잉 모임 주최",
-   "cat": "배움·자기계발",
+   "cat": "배움",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -226,14 +194,14 @@
    "url": "https://app.notion.com/p/442ef39b75e4806d99aef1041af303ec"
   },
   {
-   "n": 17,
+   "n": 13,
    "name": "템플 스테이",
    "cat": "여행",
-   "status": "시작 전",
-   "p": 0,
+   "status": "달성",
+   "p": 1.0,
    "tasks": {
-    "done": 0,
-    "total": 0
+    "done": 1,
+    "total": 1
    },
    "start": null,
    "end": null,
@@ -242,9 +210,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480b793d8d83ad659cd20"
   },
   {
-   "n": 18,
+   "n": 14,
    "name": "기부하기 - 모교에 소액이라도",
-   "cat": "돈·재테크",
+   "cat": "돈",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -258,25 +226,25 @@
    "url": "https://app.notion.com/p/442ef39b75e480bfad2be03992ab983d"
   },
   {
-   "n": 19,
+   "n": 15,
    "name": "읽은 책, 사소한 생각이라도 남기기",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
     "done": 0,
     "total": 0
    },
-   "start": null,
+   "start": "2026-12-27",
    "end": null,
    "target": null,
    "done": null,
    "url": "https://app.notion.com/p/442ef39b75e480eea62cef876ac2c897"
   },
   {
-   "n": 20,
+   "n": 16,
    "name": "겨울에 스노보드 타기",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -290,7 +258,7 @@
    "url": "https://app.notion.com/p/442ef39b75e4806caa0ec0dedfe8f87f"
   },
   {
-   "n": 21,
+   "n": 17,
    "name": "엄마 비즈니스석 태우기",
    "cat": "관계",
    "status": "시작 전",
@@ -306,9 +274,9 @@
    "url": "https://app.notion.com/p/442ef39b75e4803e9a34cf10a81317a8"
   },
   {
-   "n": 22,
+   "n": 18,
    "name": "팔굽혀펴기 정석으로 10개!",
-   "cat": "건강·운동",
+   "cat": "건강",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -322,9 +290,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480d89540c2ddf8d7529c"
   },
   {
-   "n": 23,
+   "n": 19,
    "name": "KPOP 댄스 클래스 듣기",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -338,9 +306,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480fbb685c5e895382f7f"
   },
   {
-   "n": 24,
+   "n": 20,
    "name": "100DAYOFROUTINE 완료하기",
-   "cat": "배움·자기계발",
+   "cat": "배움",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -354,7 +322,7 @@
    "url": "https://app.notion.com/p/442ef39b75e48070b0ebf64f9cb5248f"
   },
   {
-   "n": 25,
+   "n": 21,
    "name": "2027 가족사진 남기기",
    "cat": "관계",
    "status": "시작 전",
@@ -370,7 +338,7 @@
    "url": "https://app.notion.com/p/442ef39b75e480c1a13ace20146dd573"
   },
   {
-   "n": 26,
+   "n": 22,
    "name": "사주보기",
    "cat": "기타",
    "status": "시작 전",
@@ -386,7 +354,7 @@
    "url": "https://app.notion.com/p/442ef39b75e48026bf96cb6a97c96d90"
   },
   {
-   "n": 27,
+   "n": 23,
    "name": "운전해서 캠핑가기",
    "cat": "여행",
    "status": "시작 전",
@@ -402,9 +370,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480ae9499e44d7802c6a0"
   },
   {
-   "n": 28,
+   "n": 24,
    "name": "해외 봉사활동",
-   "cat": "배움·자기계발",
+   "cat": "배움",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -418,7 +386,7 @@
    "url": "https://app.notion.com/p/442ef39b75e4802a8dfeda762e7a4038"
   },
   {
-   "n": 29,
+   "n": 25,
    "name": "국내 무전여행. 지도들고 여행하기",
    "cat": "여행",
    "status": "시작 전",
@@ -434,8 +402,8 @@
    "url": "https://app.notion.com/p/442ef39b75e48007aef3deeab5fea389"
   },
   {
-   "n": 30,
-   "name": "산 정상 찍기. 인증샷 ✌️",
+   "n": 26,
+   "name": "산 정상 찍기 ✌️",
    "cat": "여행",
    "status": "시작 전",
    "p": 0,
@@ -450,7 +418,7 @@
    "url": "https://app.notion.com/p/442ef39b75e48062a09efd44d3626252"
   },
   {
-   "n": 31,
+   "n": 27,
    "name": "기록하기. 주 1개 무조건. 짧게라도",
    "cat": "기록",
    "status": "시작 전",
@@ -466,7 +434,7 @@
    "url": "https://app.notion.com/p/442ef39b75e4800f9e7ef670742b7c46"
   },
   {
-   "n": 32,
+   "n": 28,
    "name": "사는 이야기 연재. 짧게라도.",
    "cat": "기록",
    "status": "시작 전",
@@ -482,9 +450,9 @@
    "url": "https://app.notion.com/p/442ef39b75e48003827ed2b3f766e1b6"
   },
   {
-   "n": 33,
+   "n": 29,
    "name": "새로운 악기 배우기. 적어도 한달. 1곡 마스터",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -498,9 +466,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480ffbe2ae0d012467a8e"
   },
   {
-   "n": 34,
+   "n": 30,
    "name": "여름 뮤직 페스티벌 가기",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -514,7 +482,7 @@
    "url": "https://app.notion.com/p/442ef39b75e480bc8318f43cd612424b"
   },
   {
-   "n": 35,
+   "n": 31,
    "name": "유명인에게 사인받기 ~",
    "cat": "기타",
    "status": "시작 전",
@@ -530,9 +498,9 @@
    "url": "https://app.notion.com/p/442ef39b75e480f7b9e9d5cd35b2d81c"
   },
   {
-   "n": 36,
+   "n": 32,
    "name": "일몰보며 서핑하기",
-   "cat": "취미·경험",
+   "cat": "경험",
    "status": "시작 전",
    "p": 0,
    "tasks": {
@@ -546,7 +514,7 @@
    "url": "https://app.notion.com/p/442ef39b75e480079eb3c0f890774881"
   },
   {
-   "n": 37,
+   "n": 33,
    "name": "단편소설 한 편 쓰기",
    "cat": "기록",
    "status": "시작 전",
@@ -562,7 +530,7 @@
    "url": "https://app.notion.com/p/442ef39b75e480d1a8bad93178b49b16"
   },
   {
-   "n": 38,
+   "n": 34,
    "name": "편지 엮은 책 만들기",
    "cat": "기록",
    "status": "시작 전",
