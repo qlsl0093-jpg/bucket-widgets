@@ -80,28 +80,6 @@ const items = bucketRows.map(r => {
   };
 }).filter(Boolean).sort((a, b) => (a.n ?? 1e9) - (b.n ?? 1e9));
 
-// 달성한 항목은 이름에 취소선, 달성이 풀리면 취소선 지우기 (노션 수식은 제목 서식을 못 바꿔서 여기서 처리)
-let struck = 0;
-for (const r of bucketRows) {
-  const runs = r.properties['버킷리스트']?.title || [];
-  if (!runs.length || runs.some(t => t.type !== 'text')) continue; // 멘션 등이 섞인 제목은 건드리지 않음
-  const want = formula(r.properties['진행상황']) === '달성';
-  if (runs.every(t => !!t.annotations?.strikethrough === want)) continue;
-  const title = runs.map(t => ({
-    type: 'text',
-    text: { content: t.text.content, link: t.text.link },
-    annotations: { ...t.annotations, strikethrough: want },
-  }));
-  const res = await fetch(`https://api.notion.com/v1/pages/${r.id}`, {
-    method: 'PATCH',
-    headers: { Authorization: `Bearer ${TOKEN}`, 'Notion-Version': '2022-06-28', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ properties: { '버킷리스트': { title } } }),
-  });
-  if (res.ok) struck++;
-  else console.log(`취소선 처리 실패 (${text(r.properties['버킷리스트'])}): ${res.status} ${await res.text()}`);
-}
-if (struck) console.log(`취소선 ${struck}개 갱신`);
-
 const msg = msgRows.find(r => text(r.properties['이름']) === '말풍선 박스') || msgRows[0];
 const message = msg ? { a: text(msg.properties['첫 줄']), b: text(msg.properties['둘째 줄']) } : null;
 
