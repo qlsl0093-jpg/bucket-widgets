@@ -93,3 +93,58 @@ const message = msg ? { a: text(msg.properties['첫 줄']), b: text(msg.properti
 const data = { updated: new Date().toISOString(), items, deadlines, message };
 await writeFile(new URL('../data.json', import.meta.url), JSON.stringify(data, null, 1) + '\n');
 console.log(`data.json 저장: 버킷리스트 ${items.length}개, 마감 ${deadlines.length}개`);
+
+// ---- 대표 사진 자동 채우기 ----
+// 달성한 버킷리스트 중 '대표 사진' 칸이 비어 있으면, 본문 '🎁 결과물' 아래 첫 사진을 찾아 대표 사진 칸에 넣어요.
+// (완주 기록 갤러리 카드 사진용. 노션 연결에 '콘텐츠 업데이트' 권한이 있어야 해요. 실패해도 위젯 배포는 계속돼요)
+const api = (path, opt = {}) => fetch(`https://api.notion.com/v1/${path}`, {
+  ...opt, headers: { Authorization: `Bearer ${TOKEN}`, 'Notion-Version': '2022-06-28', ...(opt.body && !(opt.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) },
+});
+async function childrenOf(id) {
+  const out = []; let cursor;
+  do {
+    const res = await api(`blocks/${id}/children?page_size=100${cursor ? `&start_cursor=${cursor}` : ''}`);
+    if (!res.ok) throw new Error(`본문 읽기 실패 ${res.status}: ${await res.text()}`);
+    const j = await res.json(); out.push(...j.results); cursor = j.has_more ? j.next_cursor : null;
+  } while (cursor);
+  return out;
+}
+const blockText = b => (b[b.type]?.rich_text || []).map(t => t.plain_text).join('');
+function resultImage(blocks) {
+  let inResult = false;
+  for (const b of blocks) {
+    if (/^heading_[123]$/.test(b.type)) { if (inResult) break; inResult = blockText(b).includes('결과물'); continue; }
+    if (inResult && b.type === 'image') return b.image;
+  }
+  return null;
+}
+async function toFileValue(img, title) {
+  if (img.type === 'external') return { type: 'external', name: title.slice(0, 90) || '대표 사진', external: { url: img.external.url } };
+  // 노션에 올린 사진은 주소가 1시간 뒤 만료돼서, 내려받아 다시 올려요
+  const file = await fetch(img.file.url); if (!file.ok) throw new Error(`사진 내려받기 실패 ${file.status}`);
+  const type = file.headers.get('content-type') || 'image/png';
+  const name = (new URL(img.file.url).pathname.split('/').pop() || 'photo.png').slice(0, 90);
+  const up = await api('file_uploads', { method: 'POST', body: JSON.stringify({ filename: name, content_type: type }) });
+  if (!up.ok) throw new Error(`올리기 준비 실패 ${up.status}: ${await up.text()}`);
+  const { id } = await up.json();
+  const form = new FormData(); form.append('file', new Blob([await file.arrayBuffer()], { type }), name);
+  const sent = await api(`file_uploads/${id}/send`, { method: 'POST', body: form });
+  if (!sent.ok) throw new Error(`사진 올리기 실패 ${sent.status}: ${await sent.text()}`);
+  return { type: 'file_upload', name, file_upload: { id } };
+}
+let filled = 0;
+for (const r of bucketRows) {
+  const p = r.properties;
+  if (formula(p['진행상황']) !== '달성' || (p['대표 사진']?.files || []).length) continue;
+  try {
+    const img = resultImage(await childrenOf(r.id));
+    if (!img) continue;
+    const value = await toFileValue(img, text(p['버킷리스트']));
+    const res = await api(`pages/${r.id}`, { method: 'PATCH', body: JSON.stringify({ properties: { '대표 사진': { files: [value] } } }) });
+    if (!res.ok) throw new Error(`대표 사진 넣기 실패 ${res.status}: ${await res.text()}`);
+    filled++;
+  } catch (e) {
+    console.log(`::warning::대표 사진 자동 채우기 실패 (${text(p['버킷리스트'])}): ${e.message}`);
+  }
+}
+if (filled) console.log(`대표 사진 ${filled}개 채움`);
