@@ -51,7 +51,7 @@ const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.
 const left = Math.round((END - today) / 864e5);
 const dd = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + -left;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = s => esc(s).replace(/\{D\}/g, dd).replace(/\{N\}/g, String(Math.max(left, 0))).replace(/\[([^\]]+)\]/g, '<b>$1</b>');
+const fmt = s => esc(s).replace(/\{D\}/g, dd).replace(/\{N\}/g, String(Math.max(left, 0))).replace(/\[([^\]]+)\]/g, '<b>$1</b>').replace(/\n/g, '<br>');  /* 노션에서 줄바꿈한 곳은 그대로 줄바꿈 */
 const show = (a, b) => { document.getElementById('box').innerHTML = [a, b].filter(s => s && s.trim()).map(fmt).join('<br>'); };
 const fallback = () => show(q.get('a') ?? DEFAULT_A, q.get('b') ?? DEFAULT_B);
 fallback();
