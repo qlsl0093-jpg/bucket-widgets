@@ -7,7 +7,7 @@
 <meta name="claude:search" content="한 달을 보여주는 작은 월력 위젯. 투명한 바탕 위에 날짜 숫자만 떠 있고, 자간을 넓힌 월 이름, 일요일은 분홍, 토요일은 파랑, 오늘은 분홍 동그라미로 표시하고 버킷리스트 목표일 아래에 작은 점을 찍는다. 화살표로 이전 달과 다음 달을 넘겨 볼 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&display=swap">
 
 <style>
 @font-face{font-family:"Seoul Namsan";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/SeoulNamsanM.woff") format("woff");font-display:swap}
@@ -24,8 +24,6 @@
   --today:light-dark(#6f8fb8,#7f9fc8);    /* 오늘 동그라미 (겨울 파랑) */
   --dot:light-dark(#e7c15e,#f0d27e);      /* 목표일 점 (노랑) */
   --font:"Open Sans","Seoul Namsan","Apple SD Gothic Neo",system-ui,sans-serif;  /* 요일·날짜 숫자 */
-  --title:"Anton","Seoul Namsan",sans-serif;  /* 월 이름 (바탕화면 달력과 같은 굵고 좁은 글씨) */
-  --year:light-dark(#9a948a,#a9a39a);     /* 월 옆 작은 연도 */
   --ls:0.02em;                            /* 자간 (바탕화면 달력처럼 촘촘하게) */
 }
 /* ========================== */
@@ -35,8 +33,7 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1 var(--font);letter-spacing:var(--ls);overflow:hidden}
 .w{max-width:420px;margin:0 auto;padding:clamp(14px,5vw,22px) clamp(8px,4vw,20px) 14px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px clamp(14px,6vw,26px)}
-h1{font:400 clamp(26px,10vw,40px)/1 var(--title);letter-spacing:var(--ls);color:var(--head);white-space:nowrap}
-h1 small{font-size:.55em;color:var(--year);margin-left:.06em;letter-spacing:var(--ls)}
+h1{font:400 clamp(13px,4.6vw,18px)/1 var(--font);letter-spacing:var(--ls);color:var(--head);white-space:nowrap}  /* 월 이름: 날짜 숫자와 같은 크기·폰트 */
 .nav{display:flex;gap:2px;opacity:.35;transition:opacity .15s}
 .w:hover .nav,.nav:focus-within{opacity:1}
 .nav button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--head);font:500 18px/1 var(--font);cursor:pointer}
@@ -74,7 +71,7 @@ let marks = new Set();
 let y = today.getFullYear(), m = today.getMonth();
 
 function draw() {
-  document.getElementById('title').innerHTML = MONTHS[m] + `<small>'${String(y).slice(2)}</small>`;
+  document.getElementById('title').textContent = MONTHS[m] + ' ' + y;
   document.getElementById('title').setAttribute('aria-label', y + '년 ' + (m + 1) + '월');
   const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
   const last = new Date(y, m + 1, 0);
