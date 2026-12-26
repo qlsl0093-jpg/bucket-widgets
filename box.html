@@ -11,7 +11,7 @@
 <style>
 /* ===== 디자인 바꾸는 곳 (겨울 눈 테마) ===== */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;                     /* 항상 밝은 버전 */
   --bg:light-dark(#f8fafc,#1a1d24);       /* 바깥 바탕 (차가운 흰색) */
   --leaf:light-dark(#dfe7f1,#2a303b);     /* 눈송이 무늬 */
   --box:light-dark(#ffffff,#22262e);      /* 박스 안쪽 */
@@ -23,7 +23,6 @@
 }
 /* ========================================================== */
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);letter-spacing:var(--ls);overflow:hidden;display:grid;place-items:center;padding:14px 16px}

@@ -11,7 +11,7 @@
 <style>
 /* ===== 디자인 바꾸는 곳 ===== */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;                     /* 항상 밝은 버전 */
   --bg:transparent;                       /* 배경: 투명 (색을 넣고 싶으면 light-dark(#ffffff,#191919)) */
   --accent:light-dark(#6f8fb8,#9db6e0);   /* D-숫자 색 (겨울 눈: 차분한 파랑) */
   --size:clamp(72px,26vw,150px);          /* D-숫자 크기 */
@@ -21,7 +21,6 @@
 }
 /* ========================== */
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:var(--align);padding:12px max(3vw,16px)}

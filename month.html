@@ -11,7 +11,7 @@
 <style>
 /* ===== 디자인 바꾸는 곳 ===== */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;                     /* 항상 밝은 버전 */
   --bg:transparent;                       /* 바탕: 투명 (색을 넣고 싶으면 light-dark(#e9edf9,#1d2030)) */
   --ink:light-dark(#2f3440,#e8ecf3);      /* 평일 날짜 */
   --head:light-dark(#3a4150,#e8ecf3);     /* 월 이름 */
@@ -26,7 +26,6 @@
 }
 /* ========================== */
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1 var(--font);letter-spacing:var(--ls);overflow:hidden}
