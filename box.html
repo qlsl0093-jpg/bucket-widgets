@@ -30,7 +30,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);letter-spa
 body.plain{background:transparent}
 .leaves{position:fixed;inset:0;pointer-events:none}
 .leaves svg{position:absolute;width:18px;height:18px;fill:none;stroke:var(--leaf);stroke-width:2;stroke-linecap:round}
-.box{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:12px 18px;background:var(--box);border:1px solid var(--line);text-align:center;word-break:keep-all}
+.box{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:10px 12px;background:var(--box);border:1px solid var(--line);text-align:center;word-break:keep-all}
+.box .t{white-space:nowrap}  /* 노션에서 줄바꿈한 곳에서만 줄이 바뀌고, 칸이 좁으면 글씨가 작아져요 */
 .box b{font-weight:400;color:var(--key)}
 </style>
 </head>
@@ -52,7 +53,17 @@ const left = Math.round((END - today) / 864e5);
 const dd = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + -left;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => esc(s).replace(/\{D\}/g, dd).replace(/\{N\}/g, String(Math.max(left, 0))).replace(/\[([^\]]+)\]/g, '<b>$1</b>').replace(/\n/g, '<br>');  /* 노션에서 줄바꿈한 곳은 그대로 줄바꿈 */
-const show = (a, b) => { document.getElementById('box').innerHTML = [a, b].filter(s => s && s.trim()).map(fmt).join('<br>'); };
+const box = document.getElementById('box');
+/* 글씨 크기 맞추기: 가장 긴 줄이 박스 안에 들어갈 때까지 15px부터 줄여요 (최소 10px) */
+const fit = () => {
+  const t = box.querySelector('.t'); if (!t) return;
+  let size = 15; t.style.fontSize = size + 'px';
+  const room = box.clientWidth - 24;
+  while (t.scrollWidth > room && size > 10) { size -= .5; t.style.fontSize = size + 'px'; }
+};
+const show = (a, b) => { box.innerHTML = '<span class="t">' + [a, b].filter(s => s && s.trim()).map(fmt).join('<br>') + '</span>'; fit(); };
+addEventListener('resize', fit);
+document.fonts && document.fonts.ready.then(fit);
 const fallback = () => show(q.get('a') ?? DEFAULT_A, q.get('b') ?? DEFAULT_B);
 fallback();
 fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
