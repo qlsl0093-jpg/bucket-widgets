@@ -66,7 +66,7 @@ const items = bucketRows.map(r => {
   const status = formula(p['진행상황']) || (tk.total && tk.done === tk.total ? '달성' : tk.done ? '진행중' : '시작 전');
   const period = date(p['진행 기간']);
   return {
-    n: p['번호']?.unique_id?.number ?? null,
+    n: p['번호']?.formula?.number ?? p['번호']?.unique_id?.number ?? null,
     name,
     cat: p['카테고리']?.select?.name || '기타',
     status,
