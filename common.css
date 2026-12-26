@@ -1,5 +1,5 @@
-/* 모든 위젯이 같이 쓰는 디자인 (겨울 눈 테마 · 제주고딕 · 항상 밝은 버전) */
-@import url("https://fonts.googleapis.com/earlyaccess/jejugothic.css");
+/* 모든 위젯이 같이 쓰는 디자인 (겨울 눈 테마 · 서울남산체 · 항상 밝은 버전) */
+@font-face{font-family:"Seoul Namsan";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/SeoulNamsanM.woff") format("woff");font-display:swap}
 :root{
   color-scheme:light;
   --bg:transparent;        /* 위젯 바깥: 노션 바탕이 보이게 */
@@ -14,8 +14,8 @@
   --key:#b54a4a;           /* 강조 글자 */
   --yellow:#e7c15e;        /* 목표일 점 */
   --green:#6aa58f;         /* 진행 바 */
-  --font:"Jeju Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --ls:-0.01em;            /* 자간 */
+  --font:"Seoul Namsan","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --ls:0.08em;             /* 자간 */
 }
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}

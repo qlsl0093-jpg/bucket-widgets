@@ -7,8 +7,9 @@
 <meta name="claude:search" content="한 달을 보여주는 작은 월력 위젯. 투명한 바탕 위에 날짜 숫자만 떠 있고, 자간을 넓힌 월 이름, 일요일은 분홍, 토요일은 파랑, 오늘은 분홍 동그라미로 표시하고 버킷리스트 목표일 아래에 작은 점을 찍는다. 화살표로 이전 달과 다음 달을 넘겨 볼 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/earlyaccess/jejugothic.css" rel="stylesheet">
+
 <style>
+@font-face{font-family:"Seoul Namsan";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/SeoulNamsanM.woff") format("woff");font-display:swap}
 /* ===== 디자인 바꾸는 곳 ===== */
 :root{
   color-scheme:light;                     /* 항상 밝은 버전 */
@@ -21,8 +22,8 @@
   --sat:light-dark(#6f8fb8,#9db6e0);      /* 토요일 */
   --today:light-dark(#6f8fb8,#7f9fc8);    /* 오늘 동그라미 (겨울 파랑) */
   --dot:light-dark(#e7c15e,#f0d27e);      /* 목표일 점 (노랑) */
-  --font:"Jeju Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
-  --ls:-0.01em;                           /* 자간 */
+  --font:"Seoul Namsan","Apple SD Gothic Neo",system-ui,sans-serif;
+  --ls:0.08em;                            /* 자간 */
 }
 /* ========================== */
 :root[data-theme=light]{color-scheme:light}
