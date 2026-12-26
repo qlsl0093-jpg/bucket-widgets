@@ -4,31 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버킷리스트 말풍선 박스</title>
-<meta name="claude:search" content="연한 크림색 바탕에 나뭇잎 무늬가 흩어져 있고, 얇은 테두리의 흰 직사각형 박스 안에 가운데 정렬된 두 줄 문구를 보여주는 안내 상자 위젯. 주소 뒤에 문구를 붙여 내용을 바꾸고, 대괄호로 감싼 단어는 갈색으로 강조된다.">
+<meta name="claude:search" content="차가운 흰 바탕에 눈송이 무늬가 흩어져 있고, 얇은 테두리의 흰 직사각형 박스 안에 가운데 정렬된 두 줄 문구를 보여주는 안내 상자 위젯. 주소 뒤에 문구를 붙여 내용을 바꾸고, 대괄호로 감싼 단어는 빨간색으로 강조된다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/earlyaccess/jejugothic.css" rel="stylesheet">
 <style>
-/* ===== 디자인 바꾸는 곳 (테마 레퍼 이미지에서 뽑은 색) ===== */
+/* ===== 디자인 바꾸는 곳 (겨울 눈 테마) ===== */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#fffbf5,#1f1d19);       /* 바깥 바탕 크림 */
-  --leaf:light-dark(#ebe7d3,#2c2a24);     /* 나뭇잎 무늬 */
-  --box:light-dark(#fffffd,#262420);      /* 박스 안쪽 */
-  --line:light-dark(#d3d1c8,#4a463e);     /* 박스 테두리 */
-  --ink:light-dark(#353533,#ece8df);      /* 글자 */
-  --key:light-dark(#8a4a35,#e3a58a);      /* 강조 단어 (갈색) */
-  --font:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --bg:light-dark(#f8fafc,#1a1d24);       /* 바깥 바탕 (차가운 흰색) */
+  --leaf:light-dark(#dfe7f1,#2a303b);     /* 눈송이 무늬 */
+  --box:light-dark(#ffffff,#22262e);      /* 박스 안쪽 */
+  --line:light-dark(#d5dce6,#454c5a);     /* 박스 테두리 */
+  --ink:light-dark(#2f3440,#e8ecf3);      /* 글자 */
+  --key:light-dark(#b54a4a,#ee9a9a);      /* 강조 단어 (빨간 털모자) */
+  --font:"Jeju Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --ls:-0.01em;                           /* 자간 */
 }
 /* ========================================================== */
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);overflow:hidden;display:grid;place-items:center;padding:14px 16px}
+body{background:var(--bg);color:var(--ink);font:15px/1.75 var(--font);letter-spacing:var(--ls);overflow:hidden;display:grid;place-items:center;padding:14px 16px}
 body.plain{background:transparent}
 .leaves{position:fixed;inset:0;pointer-events:none}
-.leaves svg{position:absolute;width:20px;height:20px;fill:var(--leaf)}
+.leaves svg{position:absolute;width:18px;height:18px;fill:none;stroke:var(--leaf);stroke-width:2;stroke-linecap:round}
 .box{position:relative;width:100%;max-width:520px;padding:16px 22px;background:var(--box);border:1px solid var(--line);text-align:center;word-break:keep-all}
 .box b{font-weight:400;color:var(--key)}
 </style>
@@ -56,9 +57,9 @@ document.getElementById('box').innerHTML = lines.map(fmt).join('<br>');
 
 if (q.get('bg') === '0') document.body.classList.add('plain');
 if (q.get('leaf') !== '0' && q.get('bg') !== '0') {
-  /* 직접 그린 단순한 잎 모양. 자리와 각도는 고정 (새로고침해도 같음) */
+  /* 직접 그린 눈송이. 자리와 각도는 고정 (새로고침해도 같음) */
   const spots = [[4,14,-30],[88,8,25],[12,78,40],[93,70,-20],[50,6,10],[30,92,-45],[72,90,30]];
-  const leaf = '<path d="M10 1.5C15.5 5 17.5 10.5 14.2 14.6 12.8 16.3 11.3 16.9 10.6 17v2.2H9.4V17c-.7-.1-2.2-.7-3.6-2.4C2.5 10.5 4.5 5 10 1.5Z"/><path d="M10 4.5v11.6" stroke="var(--bg)" stroke-width="1" fill="none"/>';
+  const leaf = '<path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M10 2l-2 2m2-2 2 2M10 18l-2-2m2 2 2-2"/>';
   document.getElementById('leaves').innerHTML = spots.map(([x, y, r]) =>
     `<svg viewBox="0 0 20 20" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">${leaf}</svg>`).join('');
 }

@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버킷리스트 디데이</title>
-<meta name="claude:search" content="2027년 12월 31일까지 남은 날을 D-숫자 하나로 크게 보여주는 디데이 위젯.">
+<meta name="claude:search" content="2027년 12월 31일까지 남은 날을 차분한 파란색 D-숫자 하나로 크게 보여주는 디데이 위젯.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/earlyaccess/jejugothic.css" rel="stylesheet">
 <style>
 /* ===== 디자인 바꾸는 곳 ===== */
 :root{
   color-scheme:light dark;
   --bg:transparent;                       /* 배경: 투명 (색을 넣고 싶으면 light-dark(#ffffff,#191919)) */
-  --accent:light-dark(#d4587b,#f08ba7);   /* D-숫자 색 */
+  --accent:light-dark(#6f8fb8,#9db6e0);   /* D-숫자 색 (겨울 눈: 차분한 파랑) */
   --size:clamp(72px,26vw,150px);          /* D-숫자 크기 */
   --align:center;                         /* 정렬: flex-start(왼쪽) | center | flex-end(오른쪽) */
-  --head:"Anton",Impact,"Arial Narrow",sans-serif;
+  --head:"Jeju Gothic","Apple SD Gothic Neo",sans-serif;
+  --ls:-0.01em;                           /* 자간 */
 }
 /* ========================== */
 :root[data-theme=light]{color-scheme:light}
@@ -24,7 +25,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:var(--align);padding:12px max(3vw,16px)}
-.dd{font:400 var(--size)/.9 var(--head);color:var(--accent);letter-spacing:.005em;white-space:nowrap}
+.dd{font:400 var(--size)/1 var(--head);color:var(--accent);letter-spacing:var(--ls);white-space:nowrap}
 </style>
 </head>
 <body>
