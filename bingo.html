@@ -27,7 +27,9 @@ h1{width:100%;font-weight:400;font-size:17px;margin-bottom:2px}
 .c.done{color:var(--sub)}
 .c.done svg{position:absolute;inset:10%;width:80%;height:80%;overflow:visible;fill:none;stroke:var(--red);stroke-width:.75;opacity:.9;stroke-linecap:round}
 .c.blank{pointer-events:none}
-.c.blank svg{width:34%;height:34%;fill:#a9c8ea}  /* 빈칸: 하늘색 별 */
+.c.blank svg{width:1.2em;height:1.2em;overflow:visible;fill:none;stroke:#7fb8ee;stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:multiply}  /* 빈칸: 형광펜으로 그린 하늘색 별 (숫자 크기) */
+.c.blank svg .a{stroke-width:3.4;opacity:.42}
+.c.blank svg .b{stroke-width:2.2;opacity:.35}
 body.bare .top{display:none}  /* ?bare=1 → 제목·범례·버튼 숨기고 빙고판만 */
 .tip{position:fixed;z-index:3;pointer-events:none;max-width:220px;padding:5px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:12px;line-height:1.5;opacity:0;transition:opacity .1s}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 14px}
@@ -60,7 +62,8 @@ if (q.get('bare') === '1') document.body.classList.add('bare');
 const ORDER = ['건강','경험','관계','기록','기타','돈','배움','여행','커리어'];
 if (q.has('title')) { const t = q.get('title'); if (t) document.getElementById('ttl').textContent = t; else document.getElementById('ttl').remove(); }  /* 전체 빙고판 칸 수 (버킷리스트 최대 50개) */
 const body = document.getElementById('body'), tip = document.getElementById('tip');
-const STAR = '<span class="c blank" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span>';
+/* 형광펜 별: 한 번에 그린 별을 살짝 어긋나게 두 번 칠해 형광펜 겹침 느낌 */
+const STAR = '<span class="c blank" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="a" d="M12.3 2.6 C13.2 8 15.6 15.9 17.6 20.8 C13.4 17.6 8.1 12.7 3.2 9.6 C8.9 9.3 15.4 9.2 20.9 9.1 C16.3 12.6 11 17.1 6.5 21.2 C8.3 15.4 10.3 8.9 12.3 2.6Z"/><path class="b" d="M12 3.3 C13 8.4 15.2 15.5 17.1 20.1 C13.1 17.2 8.4 13 3.9 10.1 C9.1 9.8 15.1 9.6 20.2 9.6 C15.9 13 11.3 17 7.1 20.6 C8.8 15.1 10.3 9.2 12 3.3Z"/></svg></span>';
 const cell = it => `<a class="c ${BL.cls(it.status)}" href="${BL.esc(it.url)}" target="_blank" rel="noopener" data-name="${BL.esc((it.n ?? '') + '. ' + it.name + ' · ' + it.status + ' ' + Math.round(it.p * 100) + '%')}" aria-label="${BL.esc(it.name)} ${it.status}">${it.n ?? ''}${it.status === '달성' ? '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 1.4 8.8 8.5M8.7 1.2 1.3 8.7"/></svg>' : ''}</a>`;
 function draw() {
   document.querySelectorAll('.tg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
