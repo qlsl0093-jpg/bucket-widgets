@@ -56,6 +56,7 @@ body.bare .top{display:none}  /* ?bare=1 → 제목·범례·버튼 숨기고 �
 const q = new URLSearchParams(location.search);
 let mode = q.get('mode') === 'cat' ? 'cat' : 'all', items = [];
 const MAX = +(q.get('max') || 50);
+const SIZE = +(q.get('size') || 9);  /* 전체 빙고판 한 변 칸 수 (?size=9) */
 if (q.get('bare') === '1') document.body.classList.add('bare');
 /* 카테고리별 빙고판 순서: 노션 '카테고리' 보기와 같게 */
 const ORDER = ['건강','경험','관계','기록','기타','돈','배움','여행','커리어'];
@@ -67,8 +68,8 @@ function draw() {
   document.querySelectorAll('.tg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
   if (!items.length) { body.innerHTML = '<p class="empty">아직 버킷리스트가 없어요.</p>'; return; }
   if (mode === 'all') {
-    const blanks = Math.max(0, Math.min(MAX, Math.ceil(items.length / 10) * 10) - items.length);
-    body.innerHTML = `<div class="grid">${items.map(cell).join('')}${STAR.repeat(blanks)}</div>`;
+    const blanks = Math.max(0, Math.max(SIZE * SIZE, Math.ceil(items.length / SIZE) * SIZE) - items.length);  /* 전체 빙고: 9×9 = 81칸, 빈칸은 별 */
+    body.innerHTML = `<div class="grid" style="--cols:${SIZE}">${items.map(cell).join('')}${STAR.repeat(blanks)}</div>`;
   } else {
     const groups = {};
     items.forEach(it => (groups[it.cat] = groups[it.cat] || []).push(it));
