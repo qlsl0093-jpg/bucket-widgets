@@ -66,7 +66,9 @@ addEventListener('resize', fit);
 document.fonts && document.fonts.ready.then(fit);
 const fallback = () => show(q.get('a') ?? DEFAULT_A, q.get('b') ?? DEFAULT_B);
 fallback();
-fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+const loadData = () => fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURIComponent(new URLSearchParams(location.search).get('house') || 'home'), { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null));  /* 마을 서버 → 안 되면 data.json */
+loadData()
   .then(d => { if (d && d.message && (d.message.a || d.message.b)) show(d.message.a, d.message.b); }).catch(() => {});
 
 if (q.get('bg') === '0') document.body.classList.add('plain');

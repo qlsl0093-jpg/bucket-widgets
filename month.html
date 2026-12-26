@@ -89,7 +89,9 @@ const move = k => { m += k; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++
 document.getElementById('prev').onclick = () => move(-1);
 document.getElementById('next').onclick = () => move(1);
 draw();
-fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+const loadData = () => fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURIComponent(new URLSearchParams(location.search).get('house') || 'home'), { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null));  /* 마을 서버 → 안 되면 data.json */
+loadData().then(d => {
   if (!d) return;
   const add = (s, n) => { if (!s) return; const k = s.slice(0, 10); (names[k] = names[k] || []).push(n); };
   d.items.forEach(it => add(it.status === '달성' ? null : (it.target || it.end), it.name));

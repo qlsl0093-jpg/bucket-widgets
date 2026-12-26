@@ -16,7 +16,14 @@ window.BL = (() => {
   const md = s => { const d = P(s); return d ? (d.getMonth() + 1) + '.' + d.getDate() : ''; };
   const goal = it => it.target || it.end;
   const cls = st => st === '달성' ? 'done' : st === '진행중' ? 'ing' : '';
+  /* 데이터: 마을 서버(Cloudflare, 1분마다 노션에서 갱신)에서 먼저 받고, 안 되면 저장소의 data.json을 써요.
+     오두막은 주소 뒤 ?house=이름 (없으면 home) */
+  const HOUSE = new URLSearchParams(location.search).get('house') || 'home';
   async function load() {
+    try {
+      const r = await fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURIComponent(HOUSE), { cache: 'no-store' });
+      if (r.ok) return r.json();
+    } catch (e) {}
     const r = await fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' });
     if (!r.ok) throw new Error('data.json ' + r.status);
     return r.json();
