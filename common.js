@@ -3,6 +3,7 @@ window.BL = (() => {
   const CAT = {
     '여행': '#7fa9d6', '건강·운동': '#6aa58f', '배움·자기계발': '#9b8cc9', '커리어': '#d9a63e', '관계': '#e08a8a',
     '돈·재테크': '#4f9a9a', '취미·경험': '#d4875f', '기록': '#8a9bb5', '기타': '#a0a7b2',
+    '건강': '#6aa58f', '배움': '#9b8cc9', '돈': '#4f9a9a', '경험': '#d4875f',
   };
   const EXTRA = ['#c98fb8', '#7bb3a6', '#b99a6b', '#8fa3d1'];
   const catColor = c => CAT[c] || EXTRA[[...String(c)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % EXTRA.length];
