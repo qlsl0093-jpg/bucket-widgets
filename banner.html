@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 배너</title>
+<meta name="claude:search" content="겨울 파랑 바탕에 흰 눈송이가 흩어진 가로로 긴 띠 배너. 가운데에 2027 BUCKET LIST 글귀가 서울남산체로 쓰여 있고, 주소 뒤에 글귀를 붙여 바꿀 수 있다.">
+<link rel="stylesheet" href="common.css">
+<style>
+/* ===== 디자인 바꾸는 곳 ===== */
+:root{
+  --band:#6f8fb8;        /* 띠 색 (겨울 파랑) */
+  --band2:#88a5c9;       /* 띠 아래쪽 색 */
+  --snow:#ffffff;        /* 눈송이·글자 */
+}
+/* ========================== */
+body{display:grid;place-items:center;padding:2px}
+.band{position:relative;width:100%;height:calc(100vh - 4px);border-radius:10px;overflow:hidden;
+  background:linear-gradient(180deg,var(--band),var(--band2));display:grid;place-items:center;color:var(--snow)}
+.band h1{position:relative;font-weight:400;font-size:clamp(18px,6vh,26px);letter-spacing:.22em;text-align:center;line-height:1.3}
+.band h1 b{font-weight:400;color:#fde7e7}
+.band p{position:relative;font-size:12px;letter-spacing:.14em;opacity:.85;text-align:center;margin-top:2px}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow svg{position:absolute;fill:none;stroke:var(--snow);stroke-linecap:round}
+/* 아래쪽 눈 쌓인 언덕 */
+.hill{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:34%;fill:#fff;opacity:.92}
+.hill.back{opacity:.45;height:44%}
+</style>
+</head>
+<body>
+<div class="band" role="img" id="band">
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <svg class="hill back" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C60 6 110 30 170 16 S290 4 340 18 S390 24 400 14 V40 H0Z"/></svg>
+  <svg class="hill" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C50 18 100 34 160 26 S270 14 330 28 S385 30 400 24 V40 H0Z"/></svg>
+  <div style="position:relative;margin-bottom:6vh">
+  <h1 id="t"></h1><p id="s"></p></div>
+</div>
+<script>
+{
+/* 글귀: 주소 뒤 ?t=큰글씨&s=작은글씨 (없으면 아래 기본값). [단어] → 분홍 강조 */
+const DEFAULT_T = '2027 [ʙᴜᴄᴋᴇᴛ ʟɪꜱᴛ]';
+const DEFAULT_S = '';
+const q = new URLSearchParams(location.search);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/\[([^\]]+)\]/g, '<b>$1</b>');
+const t = q.get('t') ?? DEFAULT_T, s = q.get('s') ?? DEFAULT_S;
+document.getElementById('t').innerHTML = fmt(t);
+document.getElementById('s').innerHTML = fmt(s);
+document.getElementById('s').hidden = !s;
+document.getElementById('band').setAttribute('aria-label', (t + ' ' + s).replace(/[\[\]]/g, '').trim());
+
+/* 눈송이: 자리·크기·각도 고정 [x%, y%, 크기px, 각도, 투명도] */
+const flakes = [[3,18,14,-20,.8],[9,62,9,30,.6],[16,28,7,10,.5],[24,70,11,-35,.55],[33,14,8,45,.6],
+  [67,16,9,-15,.6],[75,58,12,20,.6],[83,22,16,-40,.85],[90,64,9,15,.55],[96,30,8,35,.5],[56,8,7,0,.45],[44,80,7,25,.4]];
+const flake = '<path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M10 2l-2 2m2-2 2 2M10 18l-2-2m2 2 2-2"/>';
+document.getElementById('snow').innerHTML = flakes.map(([x, y, w, r, o]) =>
+  `<svg viewBox="0 0 20 20" style="left:${x}%;top:${y}%;width:${w}px;height:${w}px;opacity:${o};stroke-width:${w > 12 ? 1.6 : 2};transform:rotate(${r}deg)">${flake}</svg>`).join('');
+}
+</script>
+</body>
+</html>
