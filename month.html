@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 월력</title>
+<meta name="claude:search" content="한 달을 보여주는 작은 월력 위젯. 투명한 바탕 위에 날짜 숫자만 떠 있고, 자간을 넓힌 월 이름, 일요일은 분홍, 토요일은 파랑, 오늘은 분홍 동그라미로 표시하고 버킷리스트 목표일 아래에 작은 점을 찍는다. 화살표로 이전 달과 다음 달을 넘겨 볼 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 디자인 바꾸는 곳 ===== */
+:root{
+  color-scheme:light dark;
+  --bg:transparent;                       /* 바탕: 투명 (색을 넣고 싶으면 light-dark(#e9edf9,#1d2030)) */
+  --ink:light-dark(#2f323a,#e8eaf2);      /* 평일 날짜 */
+  --head:light-dark(#3a3d45,#e8eaf2);     /* 월 이름 */
+  --week:light-dark(#5b5f69,#a9adbb);     /* 요일 머리 */
+  --other:light-dark(#b4b6be,#6a6e80);    /* 다른 달 날짜 */
+  --sun:light-dark(#cf6f8c,#ef97b0);      /* 일요일 */
+  --sat:light-dark(#7d9bd3,#9db6e8);      /* 토요일 */
+  --today:light-dark(#e8a1b5,#e8a1b5);    /* 오늘 동그라미 */
+  --dot:light-dark(#cf6f8c,#ef97b0);      /* 목표일 점 */
+  --font:"Noto Sans KR","SF Pro Text",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
+}
+/* ========================== */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1 var(--font);overflow:hidden}
+.w{max-width:420px;margin:0 auto;padding:clamp(14px,5vw,22px) clamp(8px,4vw,20px) 14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px clamp(14px,6vw,26px)}
+h1{font-size:clamp(13px,5vw,19px);font-weight:700;letter-spacing:.18em;color:var(--head);white-space:nowrap}
+.nav{display:flex;gap:2px;opacity:.35;transition:opacity .15s}
+.w:hover .nav,.nav:focus-within{opacity:1}
+.nav button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--head);font:500 18px/1 var(--font);cursor:pointer}
+.nav button:hover{background:color-mix(in srgb,var(--head) 10%,transparent)}
+.nav button:focus-visible{outline:2px solid var(--sat)}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:6px;text-align:center}
+.wk{font-size:clamp(12px,3.6vw,14px);font-weight:700;color:var(--week);padding-bottom:clamp(6px,3.5vw,14px)}
+.wk.s0{color:var(--sun)}.wk.s6{color:var(--sat)}
+.c{position:relative;display:grid;place-items:center;height:clamp(30px,10.5vw,42px);font-size:clamp(13px,4.6vw,18px);color:var(--ink);font-variant-numeric:tabular-nums}
+.c.s0{color:var(--sun)}.c.s6{color:var(--sat)}
+.c.o{color:var(--other)}
+.c.t span{display:grid;place-items:center;width:clamp(26px,9.5vw,38px);height:clamp(26px,9.5vw,38px);border-radius:50%;background:var(--today);color:#fff;font-weight:700}
+.c i{position:absolute;bottom:1px;width:5px;height:5px;border-radius:50%;background:var(--dot)}
+.c.t i{bottom:-3px}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top">
+    <h1 id="title"></h1>
+    <div class="nav"><button type="button" id="prev" aria-label="이전 달">‹</button><button type="button" id="next" aria-label="다음 달">›</button></div>
+  </div>
+  <div class="g" id="grid"></div>
+</div>
+<script>
+{
+/* ===== 목표일 (나중에 노션에서 자동으로 가져올 부분, 지금은 예시) ===== */
+const targets = ['2026-12-24', '2027-01-31', '2027-04-25', '2027-06-30'];
+/* ===================================================================== */
+const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const K = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const marks = new Set(targets);
+let y = today.getFullYear(), m = today.getMonth();
+
+function draw() {
+  document.getElementById('title').textContent = MONTHS[m] + ' ' + y;
+  const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
+  const last = new Date(y, m + 1, 0);
+  const weeks = Math.ceil((first.getDay() + last.getDate()) / 7);
+  const head = ['S','M','T','W','T','F','S'].map((d, i) => `<div class="wk s${i}">${d}</div>`).join('');
+  const cells = Array.from({length: weeks * 7}, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), w = d.getDay();
+    const cls = ['c', 's' + w, d.getMonth() !== m ? 'o' : '', +d === +today ? 't' : ''].join(' ');
+    return `<div class="${cls}"><span>${d.getDate()}</span>${marks.has(K(d)) ? '<i></i>' : ''}</div>`;
+  }).join('');
+  document.getElementById('grid').innerHTML = head + cells;
+}
+const move = k => { m += k; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); };
+document.getElementById('prev').onclick = () => move(-1);
+document.getElementById('next').onclick = () => move(1);
+draw();
+}
+</script>
+</body>
+</html>

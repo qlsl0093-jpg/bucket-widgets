@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 디데이</title>
+<meta name="claude:search" content="2027년 12월 31일까지 남은 날을 D-숫자 하나로 크게 보여주는 디데이 위젯.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+/* ===== 디자인 바꾸는 곳 ===== */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#191919);       /* 배경 (노션 다크 배경과 비슷) */
+  --accent:light-dark(#d4587b,#f08ba7);   /* D-숫자 색 */
+  --size:clamp(72px,26vw,150px);          /* D-숫자 크기 */
+  --align:center;                         /* 정렬: flex-start(왼쪽) | center | flex-end(오른쪽) */
+  --head:"Anton",Impact,"Arial Narrow",sans-serif;
+}
+/* ========================== */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:var(--align);padding:12px max(3vw,16px)}
+.dd{font:400 var(--size)/.9 var(--head);color:var(--accent);letter-spacing:.005em;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="dd" id="dd">D-</div>
+<script>
+{
+/* ===== 날짜 바꾸는 곳 ===== */
+const END = new Date(2027, 11, 31);  /* 목표 마감일 (월은 0부터: 11 = 12월) */
+/* ======================== */
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const left = Math.round((END - today) / 864e5);
+const el = document.getElementById('dd');
+el.textContent = left > 0 ? 'D-' + left : left === 0 ? 'D-DAY' : 'D+' + -left;
+el.title = '2027.12.31까지';
+}
+</script>
+</body>
+</html>
