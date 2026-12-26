@@ -31,21 +31,21 @@
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1 var(--font);letter-spacing:var(--ls);overflow:hidden}
-.w{max-width:420px;margin:0 auto;padding:clamp(14px,5vw,22px) clamp(8px,4vw,20px) 14px}
+.w{max-width:420px;margin:0 auto;padding:clamp(10px,5vw,22px) clamp(4px,3vw,20px) 10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px clamp(14px,6vw,26px)}
-h1{font:400 clamp(13px,4.6vw,18px)/1 var(--font);letter-spacing:var(--ls);color:var(--head);white-space:nowrap}  /* 월 이름: 날짜 숫자와 같은 크기·폰트 */
+h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:var(--head);white-space:nowrap}  /* 월 이름: 날짜 숫자와 같은 크기·폰트 */
 .nav{display:flex;gap:2px;opacity:.35;transition:opacity .15s}
 .w:hover .nav,.nav:focus-within{opacity:1}
 .nav button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--head);font:500 18px/1 var(--font);cursor:pointer}
 .nav button:hover{background:color-mix(in srgb,var(--head) 10%,transparent)}
 .nav button:focus-visible{outline:2px solid var(--sat)}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:6px;text-align:center}
-.wk{font-size:clamp(12px,3.6vw,14px);font-weight:400;color:var(--week);padding-bottom:clamp(6px,3.5vw,14px)}
+.wk{font-size:clamp(10px,4.4vw,14px);font-weight:400;color:var(--week);padding-bottom:clamp(6px,3.5vw,14px)}
 .wk.s0{color:var(--sun)}.wk.s6{color:var(--sat)}
-.c{position:relative;display:grid;place-items:center;height:clamp(30px,10.5vw,42px);font-size:clamp(13px,4.6vw,18px);color:var(--ink);font-variant-numeric:tabular-nums}
+.c{position:relative;display:grid;place-items:center;height:clamp(24px,10.5vw,42px);font-size:clamp(11px,5.4vw,18px);color:var(--ink);font-variant-numeric:tabular-nums}
 .c.s0{color:var(--sun)}.c.s6{color:var(--sat)}
 .c.o{color:var(--other)}
-.c.t span{display:grid;place-items:center;width:clamp(26px,9.5vw,38px);height:clamp(26px,9.5vw,38px);border-radius:50%;background:var(--today);color:#fff;font-weight:400}
+.c.t span{display:grid;place-items:center;width:clamp(22px,9.5vw,38px);height:clamp(22px,9.5vw,38px);border-radius:50%;background:var(--today);color:#fff;font-weight:400}
 .c i{position:absolute;bottom:1px;width:5px;height:5px;border-radius:50%;background:var(--dot)}
 .c.t i{bottom:-3px}
 .c,.wk{letter-spacing:var(--ls)}  /* 날짜 숫자도 같은 촘촘한 자간 */
