@@ -28,8 +28,8 @@ h1{width:100%;font-weight:400;font-size:17px;margin-bottom:2px}
 .c.done svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--red);stroke-width:.6;opacity:.9}  /* X: 칸 모서리까지 꽉 */
 /* 한 줄 빙고: 가로·세로·대각선이 모두 달성이면 형광펜 줄 */
 .grid{position:relative}
-.bl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
-.bl line{stroke:#f2c94c;stroke-width:12px;stroke-linecap:round;opacity:.55;mix-blend-mode:multiply;vector-effect:non-scaling-stroke}
+.bl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:2}  /* 줄이 네모 밖으로 안 나가게 */
+.bl line{stroke:#7fb8ee;stroke-width:12px;stroke-linecap:butt;opacity:.5;mix-blend-mode:multiply;vector-effect:non-scaling-stroke}
 .c.blank{pointer-events:none}
 .c.blank svg{width:1.2em;height:1.2em;overflow:visible;fill:none;stroke:#7fb8ee;stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:multiply}  /* 빈칸: 형광펜으로 그린 하늘색 별 (숫자 크기) */
 .c.blank svg .a{stroke-width:3.4;opacity:.42}
@@ -69,29 +69,32 @@ const body = document.getElementById('body'), tip = document.getElementById('tip
 /* 형광펜 별: 한 번에 그린 별을 살짝 어긋나게 두 번 칠해 형광펜 겹침 느낌 */
 const STAR = '<span class="c blank" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="a" d="M12.3 2.6 C13.2 8 15.6 15.9 17.6 20.8 C13.4 17.6 8.1 12.7 3.2 9.6 C8.9 9.3 15.4 9.2 20.9 9.1 C16.3 12.6 11 17.1 6.5 21.2 C8.3 15.4 10.3 8.9 12.3 2.6Z"/><path class="b" d="M12 3.3 C13 8.4 15.2 15.5 17.1 20.1 C13.1 17.2 8.4 13 3.9 10.1 C9.1 9.8 15.1 9.6 20.2 9.6 C15.9 13 11.3 17 7.1 20.6 C8.8 15.1 10.3 9.2 12 3.3Z"/></svg></span>';
 const cell = it => `<a class="c ${BL.cls(it.status)}" href="${BL.esc(it.url)}" target="_blank" rel="noopener" data-name="${BL.esc((it.n ?? '') + '. ' + it.name + ' · ' + it.status + ' ' + Math.round(it.p * 100) + '%')}" aria-label="${BL.esc(it.name)} ${it.status}">${it.n ?? ''}${it.status === '달성' ? '<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 10 10M10 0 0 10"/></svg>' : ''}</a>`;
-/* 한 줄 빙고 찾기: done = 칸마다 달성 여부(빈칸은 false), C = 한 줄 칸 수 */
+/* 한 줄 빙고 찾기: done = 칸마다 1 달성 · 2 별(조커, 달성으로 침) · 0 아직, C = 한 줄 칸 수
+   별만 있는 줄은 빙고로 치지 않아요 (달성한 칸이 하나 이상 있어야 해요) */
 function bingo(done, C) {
-  const R = Math.ceil(done.length / C), at = (r, c) => !!done[r * C + c], L = [];
-  for (let r = 0; r < R; r++) if ([...Array(C)].every((_, c) => at(r, c))) L.push([0, r + .5, C, r + .5]);
-  for (let c = 0; c < C; c++) if ([...Array(R)].every((_, r) => at(r, c))) L.push([c + .5, 0, c + .5, R]);
+  const R = Math.ceil(done.length / C), L = [];
+  const line = cells => cells.every(v => v > 0) && cells.some(v => v === 1);
+  const at = (r, c) => done[r * C + c] || 0;
+  for (let r = 0; r < R; r++) if (line([...Array(C)].map((_, c) => at(r, c)))) L.push([0, r + .5, C, r + .5]);
+  for (let c = 0; c < C; c++) if (line([...Array(R)].map((_, r) => at(r, c)))) L.push([c + .5, 0, c + .5, R]);
   if (R === C) {
-    if ([...Array(C)].every((_, i) => at(i, i))) L.push([0, 0, C, R]);
-    if ([...Array(C)].every((_, i) => at(i, C - 1 - i))) L.push([C, 0, 0, R]);
+    if (line([...Array(C)].map((_, i) => at(i, i)))) L.push([0, 0, C, R]);
+    if (line([...Array(C)].map((_, i) => at(i, C - 1 - i)))) L.push([C, 0, 0, R]);
   }
   if (!L.length) return '';
-  const pad = .06;  /* 줄이 판 밖으로 살짝 나가게 */
+  const pad = 0;  /* 줄 끝이 네모 테두리에 딱 맞게 */
   return `<svg class="bl" viewBox="0 0 ${C} ${R}" preserveAspectRatio="none" aria-label="빙고 ${L.length}줄">${L.map(([x1, y1, x2, y2]) => {
     const dx = x2 - x1, dy = y2 - y1, k = pad / Math.hypot(dx, dy);
     return `<line x1="${x1 - dx * k}" y1="${y1 - dy * k}" x2="${x2 + dx * k}" y2="${y2 + dy * k}"/>`;
   }).join('')}</svg>`;
 }
-const isDone = list => list.map(it => it.status === '달성');
+const isDone = list => list.map(it => it.status === '달성' ? 1 : 0);
 function draw() {
   document.querySelectorAll('.tg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
   if (!items.length) { body.innerHTML = '<p class="empty">아직 버킷리스트가 없어요.</p>'; return; }
   if (mode === 'all') {
     const blanks = Math.max(0, Math.max(SIZE * SIZE, Math.ceil(items.length / SIZE) * SIZE) - items.length);  /* 전체 빙고: 6×6 = 36칸, 빈칸은 별 */
-    body.innerHTML = `<div class="grid" style="--cols:${SIZE}">${items.map(cell).join('')}${STAR.repeat(blanks)}${bingo(isDone(items).concat(Array(blanks).fill(false)), SIZE)}</div>`;
+    body.innerHTML = `<div class="grid" style="--cols:${SIZE}">${items.map(cell).join('')}${STAR.repeat(blanks)}${bingo(isDone(items).concat(Array(blanks).fill(2)), SIZE)}</div>`;
   } else {
     const groups = {};
     items.forEach(it => (groups[it.cat] = groups[it.cat] || []).push(it));
@@ -99,7 +102,7 @@ function draw() {
       const done = list.filter(it => it.status === '달성').length;
       const pad = Math.ceil(list.length / 9) * 9 - list.length;  /* 카테고리마다 3×3 (9칸) 빙고판, 빈칸은 별 */
       return `<section class="cg"><h3><i class="cat" style="--c:${BL.catColor(c)};font-style:normal">${BL.esc(c)}</i><span>${done} / ${list.length}</span></h3>
-        <div class="grid">${list.map(cell).join('')}${STAR.repeat(pad)}${bingo(isDone(list).concat(Array(pad).fill(false)), 3)}</div></section>`;
+        <div class="grid">${list.map(cell).join('')}${STAR.repeat(pad)}${bingo(isDone(list).concat(Array(pad).fill(2)), 3)}</div></section>`;
     }).join('')}</div>`;
   }
 }
