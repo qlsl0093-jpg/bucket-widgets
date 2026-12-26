@@ -7,6 +7,7 @@
 <meta name="claude:search" content="2027년 12월 31일까지 남은 날을 차분한 파란색 D-숫자 하나로 크게 보여주는 디데이 위젯.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&display=swap">
 
 <style>
 @font-face{font-family:"Seoul Namsan";src:url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/SeoulNamsanM.woff") format("woff");font-display:swap}
@@ -15,16 +16,16 @@
   color-scheme:light;                     /* 항상 밝은 버전 */
   --bg:transparent;                       /* 배경: 투명 (색을 넣고 싶으면 light-dark(#ffffff,#191919)) */
   --accent:light-dark(#6f8fb8,#9db6e0);   /* D-숫자 색 (겨울 눈: 차분한 파랑) */
-  --size:clamp(72px,26vw,150px);          /* D-숫자 크기 */
+  --size:min(21vw,72vh,150px);            /* D-숫자 크기: 칸 폭·높이에 맞춰 자동으로 (찌그러짐 방지) */
   --align:center;                         /* 정렬: flex-start(왼쪽) | center | flex-end(오른쪽) */
-  --head:"Seoul Namsan","Apple SD Gothic Neo",sans-serif;
-  --ls:0.08em;                            /* 자간 */
+  --head:"Open Sans","Seoul Namsan","Apple SD Gothic Neo",sans-serif;  /* 월력과 같은 폰트 */
+  --ls:0.02em;                            /* 자간 (월력과 같은 촘촘한 간격) */
 }
 /* ========================== */
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:var(--align);padding:12px max(3vw,16px)}
+body{background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:var(--align);padding:8px 4vw}
 .dd{font:400 var(--size)/1 var(--head);color:var(--accent);letter-spacing:var(--ls);white-space:nowrap}
 </style>
 </head>
