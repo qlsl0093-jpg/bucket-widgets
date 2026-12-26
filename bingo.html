@@ -9,6 +9,7 @@
 <style>
 .w{height:100%;display:flex;flex-direction:column;padding:12px 14px}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:10px}
+h1{width:100%;font-weight:400;font-size:17px;margin-bottom:2px}
 .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub)}
 .lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--line);background:var(--box)}
 .lg i.ing{border:1.5px dashed var(--main)}
@@ -36,6 +37,7 @@
 <body>
 <div class="w box">
   <div class="top">
+    <h1 id="ttl">🎯 목록 빙고</h1>
     <div class="lg"><span><i></i>시작 전</span><span><i class="ing"></i>진행중</span><span><i class="done"></i>달성</span></div>
     <div class="tg" role="group" aria-label="빙고판 고르기"><button type="button" data-m="all">전체</button><button type="button" data-m="cat">카테고리별</button></div>
   </div>
@@ -47,7 +49,8 @@
 {
 const q = new URLSearchParams(location.search);
 let mode = q.get('mode') === 'cat' ? 'cat' : 'all', items = [];
-const MAX = +(q.get('max') || 50);  /* 전체 빙고판 칸 수 (버킷리스트 최대 50개) */
+const MAX = +(q.get('max') || 50);
+if (q.has('title')) { const t = q.get('title'); if (t) document.getElementById('ttl').textContent = t; else document.getElementById('ttl').remove(); }  /* 전체 빙고판 칸 수 (버킷리스트 최대 50개) */
 const body = document.getElementById('body'), tip = document.getElementById('tip');
 const cell = it => `<a class="c ${BL.cls(it.status)}" href="${BL.esc(it.url)}" target="_blank" rel="noopener" data-name="${BL.esc((it.n ?? '') + '. ' + it.name + ' · ' + it.status + ' ' + Math.round(it.p * 100) + '%')}" aria-label="${BL.esc(it.name)} ${it.status}">${it.status === '달성' ? '✓' : it.n ?? ''}</a>`;
 function draw() {
