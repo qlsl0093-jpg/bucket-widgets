@@ -41,8 +41,7 @@ window.BL = (() => {
     e.preventDefault();
     const peek = origin + (origin.includes('app.notion.com') ? '/p/' : '/') + BOARD + '?p=' + m[1] + '&pm=s';
     const fallback = () => window.open(a.href, '_blank', 'noopener');
-    try { window.top.location.href = peek; } catch (err) { fallback(); return; }
-    /* 이동이 조용히 막혔으면 이 위젯이 그대로 남아 있어요 → 0.8초 뒤 새 탭으로 */
-    setTimeout(() => { if (document.visibilityState === 'visible') fallback(); }, 800);
+    /* 노션이 위젯의 화면 이동을 막으면 브라우저가 오류를 내요 → 그때만 새 탭 */
+    try { window.top.location.href = peek; } catch (err) { fallback(); }
   });
 })();
