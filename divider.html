@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구분선</title>
+<meta name="claude:search" content="위젯 사이에 넣는 가로 구분선. 초록 풀잎과 작은 꽃, 동글한 덤불과 하얀 울타리, 새싹 점선 가운데 하나가 칸 폭만큼 끝없이 이어진다. 바탕은 투명하다.">
+<style>
+/* 주소 뒤 ?s=a 풀꽃 띠 · ?s=b 덤불과 울타리 · ?s=c 새싹 점선 */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;overflow:hidden}
+body{display:flex;align-items:center}
+svg{display:block;width:100%;height:var(--h,40px)}
+</style>
+</head>
+<body>
+<svg id="s" aria-hidden="true">
+  <defs>
+    <!-- A: 풀잎 + 작은 꽃이 한 줄로 -->
+    <pattern id="pa" width="96" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 34 H96" stroke="#9fd07a" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#6fbf4a">
+        <path d="M6 34c0-8 3-14 6-17-1 6-1 11 1 17z"/><path d="M12 34c1-6 5-10 9-12-3 4-4 8-4 12z"/><path d="M3 34c-1-5 0-9 2-11 0 4 1 8 2 11z"/>
+        <path d="M54 34c0-9 4-15 7-18-1 7-1 12 1 18z"/><path d="M61 34c1-6 5-9 8-11-2 4-3 7-3 11z"/><path d="M49 34c-1-5 0-9 2-12 0 5 1 9 2 12z"/>
+      </g>
+      <g fill="#8fd16a"><circle cx="34" cy="31" r="3.2"/><circle cx="38" cy="29.5" r="3.2"/><circle cx="36" cy="33" r="3.2"/></g>
+      <g transform="translate(28 14)"><path d="M0 18V7" stroke="#6fbf4a" stroke-width="1.6" stroke-linecap="round"/>
+        <g fill="#f6a5c0"><circle cx="0" cy="3" r="3"/><circle cx="3.2" cy="6" r="3"/><circle cx="-3.2" cy="6" r="3"/><circle cx="2" cy="9.4" r="3"/><circle cx="-2" cy="9.4" r="3"/></g><circle cx="0" cy="6.6" r="2" fill="#ffd36b"/></g>
+      <g transform="translate(80 20)"><path d="M0 14V5" stroke="#6fbf4a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M-4 4c0-4 2-6 4-6s4 2 4 6c0 3-2 4-4 4s-4-1-4-4z" fill="#ffd36b"/><path d="M0 -2v10" stroke="#f2b84b" stroke-width="1"/></g>
+      <g transform="translate(44 24)" fill="#fff" stroke="#d9e8c8" stroke-width=".8"><circle cx="0" cy="0" r="2.4"/><circle cx="3" cy="1.5" r="2.4"/><circle cx="-3" cy="1.5" r="2.4"/><circle cx="0" cy="3" r="2.4"/></g>
+    </pattern>
+    <!-- B: 동글한 덤불 + 하얀 울타리 -->
+    <pattern id="pb" width="120" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 36 H120" stroke="#9fd07a" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#fff" stroke="#d5dce6" stroke-width="1">
+        <path d="M58 36V16l3-3 3 3v20z"/><path d="M70 36V16l3-3 3 3v20z"/><path d="M82 36V16l3-3 3 3v20z"/><path d="M94 36V16l3-3 3 3v20z"/>
+        <rect x="55" y="20" width="48" height="3" rx="1.5"/><rect x="55" y="28" width="48" height="3" rx="1.5"/>
+      </g>
+      <g fill="#6fbf4a"><circle cx="14" cy="28" r="10"/><circle cx="28" cy="25" r="12"/><circle cx="42" cy="29" r="9"/></g>
+      <g fill="#8fd16a" opacity=".9"><circle cx="11" cy="24" r="4"/><circle cx="25" cy="19" r="5"/><circle cx="40" cy="25" r="3.5"/></g>
+      <g fill="#f6a5c0"><circle cx="20" cy="33" r="2"/><circle cx="35" cy="22" r="1.8"/></g><circle cx="47" cy="33" r="1.8" fill="#ffd36b"/>
+      <g fill="#6fbf4a"><path d="M108 36c0-6 2-10 4-12-1 5 0 8 1 12z"/><path d="M113 36c1-4 3-7 6-8-2 3-3 5-3 8z"/></g>
+    </pattern>
+    <!-- C: 점선 + 새싹 -->
+    <pattern id="pc" width="72" height="40" patternUnits="userSpaceOnUse">
+      <path d="M2 24 H26 M46 24 H70" stroke="#9fd07a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/>
+      <g transform="translate(36 24)"><path d="M0 0V-8" stroke="#6fbf4a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M0 -6c-2-6-7-7-10-6 1 4 5 7 10 6z" fill="#8fd16a"/><path d="M0 -8c2-6 7-7 10-6-1 4-5 7-10 6z" fill="#6fbf4a"/></g>
+    </pattern>
+  </defs>
+  <rect id="r" width="100%" height="100%" fill="url(#pa)"/>
+</svg>
+<script>
+{
+const q = new URLSearchParams(location.search), s = q.get('s') || 'a';
+const svg = document.getElementById('s'), r = document.getElementById('r');
+r.setAttribute('fill', 'url(#p' + (['a', 'b', 'c'].includes(s) ? s : 'a') + ')');
+/* 무늬가 칸 가운데를 기준으로 좌우 대칭이 되게 시작 위치 맞추기 */
+const center = () => { const w = svg.clientWidth, pw = { a: 96, b: 120, c: 72 }[s] || 96; svg.querySelector('#p' + s)?.setAttribute('x', ((w / 2) % pw) - pw / 2); };
+center(); addEventListener('resize', center);
+}
+</script>
+</body>
+</html>
