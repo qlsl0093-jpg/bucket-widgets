@@ -95,7 +95,7 @@ await writeFile(new URL('../data.json', import.meta.url), JSON.stringify(data, n
 console.log(`data.json 저장: 버킷리스트 ${items.length}개, 마감 ${deadlines.length}개`);
 
 // ---- 대표 사진 자동 채우기 ----
-// 달성한 버킷리스트 중 '대표 사진' 칸이 비어 있으면, 본문 '🎁 결과물' 아래 첫 사진을 찾아 대표 사진 칸에 넣어요.
+// 달성한 버킷리스트 중 사진 칸('결과물' 또는 '대표 사진')이 비어 있으면, 본문 '🎁 결과물' 아래 첫 사진을 찾아 대표 사진 칸에 넣어요.
 // (완주 기록 갤러리 카드 사진용. 노션 연결에 '콘텐츠 업데이트' 권한이 있어야 해요. 실패해도 위젯 배포는 계속돼요)
 const api = (path, opt = {}) => fetch(`https://api.notion.com/v1/${path}`, {
   ...opt, headers: { Authorization: `Bearer ${TOKEN}`, 'Notion-Version': '2022-06-28', ...(opt.body && !(opt.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) },
@@ -113,7 +113,12 @@ const blockText = b => (b[b.type]?.rich_text || []).map(t => t.plain_text).join(
 function resultImage(blocks) {
   let inResult = false;
   for (const b of blocks) {
-    if (/^heading_[123]$/.test(b.type)) { if (inResult) break; inResult = blockText(b).includes('결과물'); continue; }
+    if (/^heading_[123]$/.test(b.type)) {
+      if (inResult) break;
+      const t = blockText(b).trim();
+      inResult = t.includes('🎁') || t === '결과물';  /* '🎯 원하는 결과물'은 빼고, '🎁 결과물' 칸만 */
+      continue;
+    }
     if (inResult && b.type === 'image') return b.image;
   }
   return null;
@@ -132,15 +137,17 @@ async function toFileValue(img, title) {
   if (!sent.ok) throw new Error(`사진 올리기 실패 ${sent.status}: ${await sent.text()}`);
   return { type: 'file_upload', name, file_upload: { id } };
 }
+/* 사진 칸 이름: '결과물'이나 '대표 사진' 중 파일 칸으로 된 것 (노션에서 이름을 바꿔도 찾게) */
+const photoProp = r => ['결과물', '대표 사진'].find(k => r.properties[k]?.type === 'files');
 let filled = 0;
 for (const r of bucketRows) {
-  const p = r.properties;
-  if (formula(p['진행상황']) !== '달성' || (p['대표 사진']?.files || []).length) continue;
+  const p = r.properties, prop = photoProp(r);
+  if (!prop || formula(p['진행상황']) !== '달성' || (p[prop].files || []).length) continue;
   try {
     const img = resultImage(await childrenOf(r.id));
     if (!img) continue;
     const value = await toFileValue(img, text(p['버킷리스트']));
-    const res = await api(`pages/${r.id}`, { method: 'PATCH', body: JSON.stringify({ properties: { '대표 사진': { files: [value] } } }) });
+    const res = await api(`pages/${r.id}`, { method: 'PATCH', body: JSON.stringify({ properties: { [prop]: { files: [value] } } }) });
     if (!res.ok) throw new Error(`대표 사진 넣기 실패 ${res.status}: ${await res.text()}`);
     filled++;
   } catch (e) {
