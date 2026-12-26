@@ -36,7 +36,14 @@ const date = p => p?.date || null;
 const formula = p => p?.formula ? (p.formula.string ?? p.formula.number ?? p.formula.boolean ?? null) : null;
 const plainId = id => id.replace(/-/g, '');
 
-const [bucketRows, taskRows, msgRows] = await Promise.all([queryAll(DB.bucket), queryAll(DB.tasks), queryAll(DB.message)]);
+// 노션을 못 읽어도 배포는 멈추지 않게: 경고만 남기고 저장소에 있는 data.json을 그대로 써요
+let bucketRows, taskRows, msgRows;
+try {
+  [bucketRows, taskRows, msgRows] = await Promise.all([queryAll(DB.bucket), queryAll(DB.tasks), queryAll(DB.message)]);
+} catch (e) {
+  console.log(`::warning::노션을 읽지 못해서 예전 data.json을 그대로 써요. 노션 메인보드 ⋯ → 연결에 연동이 추가됐는지 확인해 주세요.\n${e.message}`);
+  process.exit(0);
+}
 
 // 세부 할 일을 버킷리스트별로 모으기 (관계가 25개를 넘으면 페이지 쪽에서는 잘려서, 할 일 쪽에서 세요)
 const byBucket = {};
