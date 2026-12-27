@@ -41,6 +41,14 @@ body.bare .top{display:none}  /* ?bare=1 → 제목·범례·버튼 숨기고 �
 .cg h3{display:flex;align-items:center;justify-content:space-between;font-weight:400;font-size:13px;margin-bottom:6px}
 .cg h3 span{font-size:12px;color:var(--sub);letter-spacing:0}
 .cg .c{font-size:clamp(12px,6.5vw,18px)}
+/* ?card=1 → 카테고리 카드: 물건 그림 + 이름 + 작은 3×3 빙고 */
+body.cardmode .cats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cg.card{border:1px solid #e9e9e7;border-radius:6px;padding:12px 10px 14px;text-align:center;background:#fff}
+.cg.card .emo{font-size:44px;line-height:1.1}
+.cg.card .nm{font-size:13px;margin:6px 0 8px}
+.cg.card .nm small{font-size:11px;color:var(--sub);margin-left:4px;letter-spacing:0}
+.cg.card .grid{width:min(100%,126px);margin:0 auto}
+.cg.card .c{font-size:11px}
 @media (prefers-reduced-motion:reduce){.c,.tip{transition:none}}
 </style>
 </head>
@@ -64,6 +72,10 @@ const SIZE = +(q.get('size') || 6);  /* 전체 빙고판 한 변 칸 수 (?size=
 if (q.get('bare') === '1') document.body.classList.add('bare');
 /* 카테고리별 빙고판 순서: 노션 '카테고리' 보기와 같게 */
 const ORDER = ['건강','경험','관계','기록','기타','돈','배움','여행','커리어'];
+const CARD = q.get('card') === '1';
+if (CARD) document.body.classList.add('cardmode');
+/* 카드 그림 (나중에 배경 없는 물건 사진으로 바꿀 자리) */
+const EMOJI = { '건강': '🥐', '경험': '🍵', '관계': '🍓', '기록': '📦', '기타': '🍪', '돈': '🪙', '배움': '💾', '여행': '🧳', '커리어': '💼' };
 if (q.has('title')) { const t = q.get('title'); if (t) document.getElementById('ttl').textContent = t; else document.getElementById('ttl').remove(); }  /* 전체 빙고판 칸 수 (버킷리스트 최대 50개) */
 const body = document.getElementById('body'), tip = document.getElementById('tip');
 /* 형광펜 별: 한 번에 그린 별을 살짝 어긋나게 두 번 칠해 형광펜 겹침 느낌 */
@@ -111,10 +123,12 @@ function draw() {
     body.innerHTML = board(items, total, SIZE, 'all');
   } else {
     const groups = {};
+    if (CARD) ORDER.forEach(c => groups[c] = []);  /* 카드는 항목이 없는 카테고리도 보여요 */
     items.forEach(it => (groups[it.cat] = groups[it.cat] || []).push(it));
     body.innerHTML = `<div class="cats">${Object.entries(groups).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]) || a[0].localeCompare(b[0])).map(([c, list]) => {
       const done = list.filter(it => it.status === '달성').length;
-      const total = Math.ceil(list.length / 9) * 9;  /* 카테고리마다 3×3 (9칸) 빙고판, 남는 칸은 별 */
+      const total = Math.max(9, Math.ceil(list.length / 9) * 9);  /* 카테고리마다 3×3 (9칸) 빙고판, 남는 칸은 별 */
+      if (CARD) return `<section class="cg card"><div class="emo" aria-hidden="true">${EMOJI[c] || '✩'}</div><div class="nm">${BL.esc(c)}<small>${done}/${list.length}</small></div>${board(list, total, 3, c)}</section>`;
       return `<section class="cg"><h3><i class="cat" style="--c:${BL.catColor(c)};font-style:normal">${BL.esc(c)}</i><span>${done} / ${list.length}</span></h3>
         ${board(list, total, 3, c)}</section>`;
     }).join('')}</div>`;
