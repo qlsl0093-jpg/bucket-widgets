@@ -22,7 +22,7 @@
   --sun:light-dark(#d46a6a,#ee9a9a);      /* 일요일 (빨간 털모자) */
   --sat:light-dark(#6f8fb8,#9db6e0);      /* 토요일 */
   --today:light-dark(#6f8fb8,#7f9fc8);    /* 오늘 동그라미 (겨울 파랑) */
-  --dot:light-dark(#e7c15e,#f0d27e);      /* 세부 할 일을 고친 날 점 (노랑) */
+  --dot:light-dark(#e7c15e,#f0d27e);      /* 이룬 날 점 (노랑) */
   --font:"Open Sans","Seoul Namsan","Apple SD Gothic Neo",system-ui,sans-serif;  /* 요일·날짜 숫자 */
   --ls:0.02em;                            /* 자간 (바탕화면 달력처럼 촘촘하게) */
 }
@@ -49,7 +49,7 @@ h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:
 .c i{position:absolute;bottom:1px;width:5px;height:5px;border-radius:50%;background:var(--dot)}
 .c.t i{bottom:-3px}
 .c.has{cursor:pointer}
-/* 점 있는 날을 누르거나 마우스를 올리면 그날 고친 할 일 이름 */
+/* 점 있는 날을 누르거나 마우스를 올리면 그날 이룬 일 이름 */
 .tip{position:fixed;z-index:5;max-width:calc(100vw - 16px);padding:6px 9px;border-radius:6px;background:light-dark(#37352f,#f1f1ef);color:light-dark(#fff,#191919);font:12px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;white-space:pre-line;pointer-events:none;opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}
 .c,.wk{letter-spacing:var(--ls)}  /* 날짜 숫자도 같은 촘촘한 자간 */
@@ -66,7 +66,7 @@ h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:
 </div>
 <script>
 {
-/* 노란 점: 세부 할 일을 만들거나 고친 날 (마을 서버가 날마다 기록해 둔 activity) */
+/* 노란 점: 세부 할 일을 체크해서 이룬 날 (마을 서버가 기록해 둔 activity) */
 let targets = [], names = {};
 const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -98,7 +98,7 @@ const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribu
 const show = el => {
   const n = names[el.dataset.k]; if (!n) return hide();
   const [Y, M, D] = el.dataset.k.split('-');
-  tip.textContent = (+M) + '월 ' + (+D) + '일 고친 할 일\n· ' + n.slice(0, 5).join('\n· ') + (n.length > 5 ? '\n외 ' + (n.length - 5) + '개' : '');
+  tip.textContent = (+M) + '월 ' + (+D) + '일 이룬 일\n· ' + n.slice(0, 5).join('\n· ') + (n.length > 5 ? '\n외 ' + (n.length - 5) + '개' : '');
   tip.classList.add('on');
   const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
   tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
