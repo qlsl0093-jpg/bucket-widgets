@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제목</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;overflow:hidden}
+/* 노션 소제목3(작은 글씨 페이지)과 같은 폰트·크기·굵기 */
+body{display:flex;align-items:center;justify-content:center;font:600 17.5px/1.3 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif;color:#37352f;text-align:center;white-space:nowrap;padding:0 8px}
+</style>
+</head>
+<body>
+<div id="t"></div>
+<script>
+{
+const q = new URLSearchParams(location.search);
+const el = document.getElementById('t');
+el.textContent = q.get('t') || 'ʙᴜᴄᴋᴇᴛ ʟɪꜱᴛ ✦ ᴘʀᴏɢʀᴇꜱꜱ';
+if (q.get('s')) document.body.style.fontSize = q.get('s') + 'px';
+}
+</script>
+</body>
+</html>
