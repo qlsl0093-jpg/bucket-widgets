@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버킷리스트 월력</title>
-<meta name="claude:search" content="한 달을 보여주는 작은 월력 위젯. 투명한 바탕 위에 날짜 숫자만 떠 있고, 자간을 넓힌 월 이름, 일요일은 분홍, 토요일은 파랑, 오늘은 분홍 동그라미로 표시하고 버킷리스트 목표일 아래에 작은 점을 찍는다. 화살표로 이전 달과 다음 달을 넘겨 볼 수 있다.">
+<meta name="claude:search" content="한 달을 보여주는 작은 월력 위젯. 투명한 바탕 위에 날짜 숫자만 떠 있고, 자간을 넓힌 월 이름, 일요일은 분홍, 토요일은 파랑, 오늘은 분홍 동그라미로 표시하고 세부 할 일을 체크해 이룬 날 아래에 노란 점을 찍고, 달력 아래 상자에 최근 이룬 일을 날짜별로 보여 준다. 화살표로 이전 달과 다음 달을 넘겨 볼 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&display=swap">
@@ -53,6 +53,23 @@ h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:
 .tip{position:fixed;z-index:5;max-width:calc(100vw - 16px);padding:6px 9px;border-radius:6px;background:light-dark(#37352f,#f1f1ef);color:light-dark(#fff,#191919);font:12px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;white-space:pre-line;pointer-events:none;opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}
 .c,.wk{letter-spacing:var(--ls)}  /* 날짜 숫자도 같은 촘촘한 자간 */
+/* 달력 아래 recent achievement 상자: 남는 높이만큼 차지하고, 넘치면 상자 안에서 스크롤 */
+body{display:flex;flex-direction:column}
+.w{flex:none;width:100%}
+.ra{flex:1 1 auto;min-height:0;width:calc(100% - 2*clamp(4px,3vw,20px));max-width:calc(420px - 2*clamp(4px,3vw,20px));margin:6px auto 2px;display:flex;flex-direction:column;border:1px solid #e9e9e7;border-radius:8px;font:13px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;color:#37352f}
+.ra[hidden]{display:none}
+.ra h2{flex:none;font:600 13px/1 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;padding:11px 12px 8px}
+.ra .sc{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 12px 8px;scrollbar-width:thin}
+.ra .d{font-size:12px;color:#9b9a97;font-variant-numeric:tabular-nums;padding:7px 0 2px;border-top:1px dashed #e9e9e7}
+.ra .d:first-child{border-top:0;padding-top:0}
+.ra .d.hl{color:#37352f;font-weight:600}
+.ra .it{padding:3px 0 4px}
+.ra .b{display:flex;gap:6px;align-items:center;font-size:12px;color:#787774;min-width:0}
+.ra .b span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.num{flex:none;padding:0 5px;border-radius:3px;font-weight:700;font-size:11.5px;line-height:17px;color:#c4554d;background:#fbe4e4;font-variant-numeric:tabular-nums}
+.ra a{display:block;margin-top:2px;padding-left:2px;color:inherit;text-decoration:none;border-radius:4px}
+.ra a:hover{background:#f1f1ef}
+.ra .empty{color:#9b9a97;font-size:12px;padding-bottom:4px}
 @media (prefers-reduced-motion:reduce){.nav{transition:none}}
 </style>
 </head>
@@ -64,6 +81,7 @@ h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:
   </div>
   <div class="g" id="grid"></div>
 </div>
+<section class="ra" id="ra" hidden><h2>recent achievement</h2><div class="sc" id="ral"></div></section>
 <script>
 {
 /* 노란 점: 세부 할 일을 체크해서 이룬 날 (마을 서버가 기록해 둔 activity) */
@@ -108,7 +126,12 @@ const hide = () => tip.classList.remove('on');
 const grid = document.getElementById('grid');
 grid.addEventListener('mouseover', e => { const c = e.target.closest('.c.has'); c ? show(c) : hide(); });
 grid.addEventListener('mouseleave', hide);
-grid.addEventListener('click', e => { const c = e.target.closest('.c.has'); c ? show(c) : hide(); });
+grid.addEventListener('click', e => {
+  const c = e.target.closest('.c.has'); c ? show(c) : hide();
+  const t = c && document.querySelector(`.ra .d[data-day="${c.dataset.k}"]`);
+  document.querySelectorAll('.ra .d.hl').forEach(x => x.classList.remove('hl'));
+  if (t) { t.classList.add('hl'); t.parentNode.scrollTo({ top: t.offsetTop - t.parentNode.offsetTop, behavior: 'smooth' }); }
+});
 const loadData = () => fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURIComponent(new URLSearchParams(location.search).get('house') || 'home'), { cache: 'no-store' })
   .then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null));  /* 마을 서버 → 안 되면 data.json */
 loadData().then(d => {
@@ -116,6 +139,17 @@ loadData().then(d => {
   const add = (s, n) => { if (!s) return; const k = s.slice(0, 10); (names[k] = names[k] || []).push(n); };
   Object.entries(d.activity || {}).forEach(([day, list]) => list.forEach(n => add(day, n)));
   marks = new Set(Object.keys(names)); draw();
+  /* recent achievement: 같은 날은 날짜 한 번만, 최근 날부터. 제목을 누르면 그 할 일 페이지로 */
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const list = d.achieved || [], days = [...new Set(list.map(x => x.day))];
+  const ra = document.getElementById('ra'), ral = document.getElementById('ral');
+  ra.hidden = false;
+  ral.innerHTML = days.length ? days.map(k => {
+    const [, M, D] = k.split('-');
+    return `<div class="d" data-day="${k}">${M}.${D}</div>` + list.filter(x => x.day === k).map(x =>
+      `<div class="it"><div class="b"><span class="num">${x.n == null ? '··' : String(x.n).padStart(2, '0')}</span><span>${esc(x.bucket)}</span></div>` +
+      `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a></div>`).join('');
+  }).join('') : '<div class="empty">체크한 할 일이 여기에 쌓여요</div>';
 }).catch(() => {});
 }
 </script>
