@@ -22,7 +22,7 @@
   --sun:light-dark(#d46a6a,#ee9a9a);      /* 일요일 (빨간 털모자) */
   --sat:light-dark(#6f8fb8,#9db6e0);      /* 토요일 */
   --today:light-dark(#6f8fb8,#7f9fc8);    /* 오늘 동그라미 (겨울 파랑) */
-  --dot:light-dark(#e7c15e,#f0d27e);      /* 목표일 점 (노랑) */
+  --dot:light-dark(#e7c15e,#f0d27e);      /* 세부 할 일을 고친 날 점 (노랑) */
   --font:"Open Sans","Seoul Namsan","Apple SD Gothic Neo",system-ui,sans-serif;  /* 요일·날짜 숫자 */
   --ls:0.02em;                            /* 자간 (바탕화면 달력처럼 촘촘하게) */
 }
@@ -48,6 +48,10 @@ h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:
 .c.t span{display:grid;place-items:center;width:clamp(22px,9.5vw,38px);height:clamp(22px,9.5vw,38px);border-radius:50%;background:var(--today);color:#fff;font-weight:400}
 .c i{position:absolute;bottom:1px;width:5px;height:5px;border-radius:50%;background:var(--dot)}
 .c.t i{bottom:-3px}
+.c.has{cursor:pointer}
+/* 점 있는 날을 누르거나 마우스를 올리면 그날 고친 할 일 이름 */
+.tip{position:fixed;z-index:5;max-width:calc(100vw - 16px);padding:6px 9px;border-radius:6px;background:light-dark(#37352f,#f1f1ef);color:light-dark(#fff,#191919);font:12px/1.45 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:0;white-space:pre-line;pointer-events:none;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
 .c,.wk{letter-spacing:var(--ls)}  /* 날짜 숫자도 같은 촘촘한 자간 */
 @media (prefers-reduced-motion:reduce){.nav{transition:none}}
 </style>
@@ -62,7 +66,7 @@ h1{font:400 clamp(11px,5.4vw,18px)/1 var(--font);letter-spacing:var(--ls);color:
 </div>
 <script>
 {
-/* 목표일: 노션 데이터(data.json)에서 버킷리스트 목표 달성일과 체크리스트 마감일을 가져와 점으로 찍어요 */
+/* 노란 점: 세부 할 일을 만들거나 고친 날 (마을 서버가 날마다 기록해 둔 activity) */
 let targets = [], names = {};
 const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -80,8 +84,8 @@ function draw() {
   const cells = Array.from({length: weeks * 7}, (_, i) => {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), w = d.getDay();
     const cls = ['c', 's' + w, d.getMonth() !== m ? 'o' : '', +d === +today ? 't' : ''].join(' ');
-    const k = K(d), t = names[k] ? ` title="${names[k].join(', ').replace(/[&<>"']/g, '')}"` : '';
-    return `<div class="${cls}"${t}><span>${d.getDate()}</span>${marks.has(k) ? '<i></i>' : ''}</div>`;
+    const k = K(d), has = marks.has(k);
+    return `<div class="${cls}${has ? ' has' : ''}" data-k="${k}"><span>${d.getDate()}</span>${marks.has(k) ? '<i></i>' : ''}</div>`;
   }).join('');
   document.getElementById('grid').innerHTML = head + cells;
 }
@@ -89,13 +93,28 @@ const move = k => { m += k; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++
 document.getElementById('prev').onclick = () => move(-1);
 document.getElementById('next').onclick = () => move(1);
 draw();
+/* 이름 말풍선: 노션 안에서는 title 말풍선이 안 떠서 직접 그려요 */
+const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip);
+const show = el => {
+  const n = names[el.dataset.k]; if (!n) return hide();
+  const [Y, M, D] = el.dataset.k.split('-');
+  tip.textContent = (+M) + '월 ' + (+D) + '일 고친 할 일\n· ' + n.slice(0, 5).join('\n· ') + (n.length > 5 ? '\n외 ' + (n.length - 5) + '개' : '');
+  tip.classList.add('on');
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = (r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6) + 'px';
+};
+const hide = () => tip.classList.remove('on');
+const grid = document.getElementById('grid');
+grid.addEventListener('mouseover', e => { const c = e.target.closest('.c.has'); c ? show(c) : hide(); });
+grid.addEventListener('mouseleave', hide);
+grid.addEventListener('click', e => { const c = e.target.closest('.c.has'); c ? show(c) : hide(); });
 const loadData = () => fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURIComponent(new URLSearchParams(location.search).get('house') || 'home'), { cache: 'no-store' })
   .then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null));  /* 마을 서버 → 안 되면 data.json */
 loadData().then(d => {
   if (!d) return;
   const add = (s, n) => { if (!s) return; const k = s.slice(0, 10); (names[k] = names[k] || []).push(n); };
-  d.items.forEach(it => add(it.status === '달성' ? null : (it.target || it.end), it.name));
-  (d.deadlines || []).forEach(x => add(x.due, x.name));
+  Object.entries(d.activity || {}).forEach(([day, list]) => list.forEach(n => add(day, n)));
   marks = new Set(Object.keys(names)); draw();
 }).catch(() => {});
 }
