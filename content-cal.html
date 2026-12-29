@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>content calendar</title>
-<meta name="claude:search" content="한 버킷리스트의 세부 할 일을 체크한 날마다, 그 할 일의 첫 사진을 월별 달력 칸에 꽉 채워 보여 주는 콘텐츠 달력 위젯. 사진을 누르면 노션 페이지가 열리고, 화살표로 달을 넘긴다.">
+<meta name="claude:search" content="한 버킷리스트의 체크한 세부 할 일을 마감일(없으면 체크한 날)마다, 그 할 일의 첫 사진을 월별 달력 칸에 꽉 채워 보여 주는 콘텐츠 달력 위젯. 사진을 누르면 노션 페이지가 열리고, 화살표로 달을 넘긴다.">
 <style>
 :root{--ink:#37352f;--sub:#9b9a97;--line:#e9e9e7;--sky:#7fb8ee;--cell:#f5f9fd}
 *{box-sizing:border-box;margin:0}
@@ -73,7 +73,7 @@ fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURICo
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(d => {
     byDay = {};
-    (d.achieved || []).filter(x => x.bid === BUCKET).forEach(x => (byDay[x.day] = byDay[x.day] || []).push(x));
+    (d.achieved || []).filter(x => x.bid === BUCKET).forEach(x => { const k = x.due || x.day; (byDay[k] = byDay[k] || []).push(x); });  /* 마감일 칸에, 마감일이 없으면 체크한 날 칸에 */
     draw();
   }).catch(() => {});
 }
