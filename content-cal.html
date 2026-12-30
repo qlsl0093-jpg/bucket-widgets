@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>content calendar</title>
-<meta name="claude:search" content="한 버킷리스트의 체크한 세부 할 일을 마감일(없으면 체크한 날)마다, 그 할 일의 첫 사진을 월별 달력 칸에 꽉 채워 보여 주는 콘텐츠 달력 위젯. 사진을 누르면 노션 페이지가 열리고, 화살표로 달을 넘긴다.">
+<meta name="claude:search" content="한 버킷리스트의 세부 할 일을 마감일 칸에 보여 주는 콘텐츠 달력 위젯. 체크한 할 일은 사진으로 꽉 채우고, 아직 안 한 할 일은 점선 칸에 형식(릴스·캐러셀·광고)과 제목으로 보인다. + 로 업로드 계획을 추가하고, 누르면 노션 페이지가 열린다.">
 <style>
 :root{--ink:#37352f;--sub:#9b9a97;--line:#e9e9e7;--sky:#7fb8ee;--cell:#f5f9fd}
 *{box-sizing:border-box;margin:0}
@@ -32,12 +32,61 @@ a.c:hover img{transform:scale(1.04)}
 a.c .d{color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 a.c .no{position:absolute;inset:0;display:grid;place-items:center;padding:16px 4px 4px;font-size:10.5px;line-height:1.3;text-align:center;color:#5b8fc4;overflow:hidden}
 .more{position:absolute;right:4px;bottom:4px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font-size:10.5px;font-weight:600;line-height:16px}
+/* 업로드 계획: 점선 칸 + 형식 + 제목 */
+.c.p{background:none;border:1px dashed #c3c1bc;padding:19px 3px 3px;display:flex;flex-direction:column;gap:3px}
+.c.p .d{left:4px;top:3px}
+.pl{display:block;min-height:0;color:inherit;text-decoration:none;text-align:center;font-size:10.5px;line-height:1.3}
+.pl:hover .n{text-decoration:underline}
+.pl .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.two .n{-webkit-line-clamp:1;word-break:break-all}
+.k{display:inline-block;padding:0 6px;border-radius:8px;font-size:9.5px;font-weight:600;line-height:15px;white-space:nowrap;background:#f1f1ef;color:#6b6a67}
+.k.r{background:#dfeaf8;color:#2f62a3}.k.a{background:#e0f0e0;color:#33723a}.k.ad{background:#f9dfde;color:#b04440}
+.c .tag{position:absolute;right:4px;top:4px;padding:0 5px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff;font-size:9.5px;font-weight:600;line-height:15px}
+.c .plus{position:absolute;right:0;top:0;width:24px;height:22px;border:0;background:none;color:var(--sub);font-size:14px;line-height:1;cursor:pointer}
+.c .plus:hover{color:var(--sky)}
+.c.p .more{background:#f1f1ef;color:var(--sub)}
+.hd{position:relative}
+.add{position:absolute;right:12px;bottom:9px;height:24px;padding:0 9px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:11.5px;cursor:pointer}
+.add:hover{border-color:var(--sky);color:#3f80bd}
+@media(max-width:430px){.add span{display:none}.add{width:24px;padding:0}.c.p{padding:15px 1px 1px;gap:1px}.c.p .d{font-size:10px;top:1px}.c .plus{height:16px;width:20px}.pl{font-size:9px;line-height:1.15}.pl .n{-webkit-line-clamp:2}.two .n{-webkit-line-clamp:1}.two .k+.n{display:none}.pl .k{display:table;margin:0 auto;padding:0 5px;font-size:8.5px;line-height:13px}.c .tag{top:auto;right:auto;left:3px;bottom:3px;font-size:8.5px;line-height:13px}.c.p .more{right:1px;bottom:0;padding:0 3px;font-size:8px;line-height:10px}}
+/* 계획 추가 창 */
+.box{position:relative}
+.sheet{position:absolute;inset:0;z-index:2;display:grid;place-items:start center;padding:56px 12px 12px;background:rgba(255,255,255,.8);overflow:auto}
+.sheet[hidden]{display:none}
+.sheet form{width:100%;max-width:280px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.sheet h2{font-size:13px;font-weight:600;margin-bottom:10px}
+.sheet label{display:block;margin-bottom:8px;font-size:11px;color:var(--sub)}
+.sheet input:not([type=radio]){display:block;width:100%;height:32px;margin-top:3px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+@media(pointer:coarse){.sheet input:not([type=radio]){font-size:16px}}
+.sheet input:focus{outline:2px solid var(--sky);outline-offset:-1px}
+.ks{display:flex;gap:6px;border:0;padding:0;margin-bottom:10px}
+.ks label{margin:0;cursor:pointer}.ks input{position:absolute;opacity:0}
+.ks .k{padding:0 10px;font-size:11.5px;line-height:24px;border-radius:12px;opacity:.5}
+.ks input:checked+.k{opacity:1;box-shadow:0 0 0 1.5px currentColor}
+.ks input:focus-visible+.k{outline:2px solid var(--sky);outline-offset:3px}
+.err{min-height:16px;font-size:11px;color:#b54a4a}
+.bt{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.bt button{height:28px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.bt .ok{border-color:#3f80bd;background:#3f80bd;color:#fff}.bt button:disabled{opacity:.5}
 </style>
 </head>
 <body>
 <section class="box">
-  <div class="hd"><div class="t">˚✩₊˚ ᴄᴏɴᴛᴇɴᴛ ᴄᴀʟᴇɴᴅᴀʀ ⋆｡°✩</div><div class="nav"><button type="button" id="prev" aria-label="이전 달">‹</button><b id="ym"></b><button type="button" id="next" aria-label="다음 달">›</button></div></div>
+  <div class="hd"><div class="t">˚✩₊˚ ᴄᴏɴᴛᴇɴᴛ ᴄᴀʟᴇɴᴅᴀʀ ⋆｡°✩</div><div class="nav"><button type="button" id="prev" aria-label="이전 달">‹</button><b id="ym"></b><button type="button" id="next" aria-label="다음 달">›</button></div><button type="button" class="add" id="add" aria-label="업로드 계획 추가">+<span> 업로드 계획 추가</span></button></div>
   <div class="g" id="g"></div>
+  <div class="sheet" id="sheet" hidden><form id="form">
+    <h2>업로드 계획 추가</h2>
+    <label>날짜<input type="date" name="day" required></label>
+    <label>제목<input name="name" maxlength="200" required autocomplete="off"></label>
+    <fieldset class="ks" aria-label="형식">
+      <label><input type="radio" name="type" value="릴스" checked><span class="k r">릴스</span></label>
+      <label><input type="radio" name="type" value="캐러셀"><span class="k a">캐러셀</span></label>
+      <label><input type="radio" name="type" value="광고"><span class="k ad">광고</span></label>
+    </fieldset>
+    <label id="pw">비밀번호 (이 기기에서 처음 한 번만)<input type="password" name="key" autocomplete="current-password"></label>
+    <div class="err" id="err" role="alert"></div>
+    <div class="bt"><button type="button" id="no">취소</button><button class="ok" id="ok">추가</button></div>
+  </form></div>
 </section>
 <script>
 {
@@ -47,7 +96,9 @@ const HOUSE = q.get('house') || 'home';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const K = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-let y = today.getFullYear(), m = today.getMonth(), byDay = {};
+let y = today.getFullYear(), m = today.getMonth(), byDay = {}, plans = {};
+const SERVER = 'https://bucket-village.shadowit-en.workers.dev';
+const kind = t => t ? `<span class="k ${({ 릴스: 'r', 캐러셀: 'a', 광고: 'ad' })[t] || ''}">${esc(t)}</span>` : '';
 function draw() {
   document.getElementById('ym').textContent = y + '.' + String(m + 1).padStart(2, '0');
   const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
@@ -57,11 +108,18 @@ function draw() {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = K(d);
     if (d.getMonth() !== m) { h += '<div class="c o"></div>'; continue; }
     const list = byDay[k], tc = +d === +today ? ' t' : '';
+    const plan = plans[k] || [];
+    if (!list && plan.length) {  /* 아직 안 올린 계획: 두 개까지 보이고 나머지는 +숫자 */
+      h += `<div class="c p${tc}${plan.length > 1 ? ' two' : ''}"><span class="d">${d.getDate()}</span><button type="button" class="plus" data-day="${k}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일에 계획 추가">+</button>` +
+        plan.slice(0, 2).map(v => `<a class="pl" href="${esc(v.url)}" target="_blank" rel="noopener" title="${esc(v.name)}">${kind(v.type)}<span class="n">${esc(v.name)}</span></a>`).join('') +
+        (plan.length > 2 ? `<span class="more">+${plan.length - 2}</span>` : '') + '</div>';
+      continue;
+    }
     if (!list) { h += `<div class="c${tc}"><span class="d">${d.getDate()}</span></div>`; continue; }
-    const x = list.find(v => v.img) || list[0];
-    h += `<a class="c${tc}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(list.map(v => v.name).join('\n'))}">` +
+    const x = list.find(v => v.img) || list[0], rest = list.length - 1 + plan.length;
+    h += `<a class="c${tc}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc([...list, ...plan].map(v => v.name).join('\n'))}">` +
       (x.img ? `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">` : `<span class="no">${esc(x.name)}</span>`) +
-      `<span class="d">${d.getDate()}</span>${list.length > 1 ? `<span class="more">+${list.length - 1}</span>` : ''}</a>`;
+      `<span class="d">${d.getDate()}</span>${x.type === '광고' ? '<span class="tag">광고</span>' : ''}${rest ? `<span class="more">+${rest}</span>` : ''}</a>`;
   }
   document.getElementById('g').innerHTML = h;
 }
@@ -69,13 +127,47 @@ const move = k => { m += k; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++
 document.getElementById('prev').onclick = () => move(-1);
 document.getElementById('next').onclick = () => move(1);
 draw();
-fetch('https://bucket-village.shadowit-en.workers.dev/data?house=' + encodeURIComponent(HOUSE), { cache: 'no-store' })
+fetch(SERVER + '/data?house=' + encodeURIComponent(HOUSE), { cache: 'no-store' })
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(d => {
     byDay = {};
     (d.achieved || []).filter(x => x.bid === BUCKET).forEach(x => { const k = x.due || x.day; (byDay[k] = byDay[k] || []).push(x); });  /* 마감일 칸에, 마감일이 없으면 체크한 날 칸에 */
+    plans = {};
+    (d.deadlines || []).filter(x => x.bid === BUCKET && x.name).forEach(x => { const k = x.due.slice(0, 10); (plans[k] = plans[k] || []).push(x); });
     draw();
   }).catch(() => {});
+
+/* 업로드 계획 추가 → 노션 세부 할 일에 저장 */
+const $ = id => document.getElementById(id), form = $('form');
+const memo = { get() { try { return localStorage.getItem('planKey') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('planKey', v) : localStorage.removeItem('planKey'); } catch {} } };
+let key = memo.get();
+const close = () => { $('sheet').hidden = true; };
+function open(day) {
+  form.reset(); $('err').textContent = ''; $('pw').hidden = !!key; $('pw').style.display = key ? 'none' : '';
+  form.day.value = day; $('sheet').hidden = false; form.elements.name.focus();
+}
+$('add').onclick = () => open(y === today.getFullYear() && m === today.getMonth() ? K(today) : K(new Date(y, m, 1)));
+$('g').addEventListener('click', e => { const b = e.target.closest('.plus'); if (b) open(b.dataset.day); });
+$('no').onclick = close;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+form.onsubmit = async e => {
+  e.preventDefault();
+  const v = { day: form.day.value, name: form.elements.name.value.trim(), type: form.elements.type.value }, pass = key || form.key.value;
+  if (!v.name) { $('err').textContent = '제목을 적어주세요'; return; }
+  if (!pass) { $('err').textContent = '비밀번호를 적어주세요'; return; }
+  $('ok').disabled = true; $('err').textContent = '';
+  try {
+    const res = await fetch(SERVER + '/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, house: HOUSE, bucket: BUCKET, key: pass }) });
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 401) { key = ''; memo.set(''); $('pw').style.display = ''; $('pw').hidden = false; }
+    if (!res.ok) throw new Error(j.error || '저장하지 못했어요');
+    key = pass; memo.set(pass);
+    (plans[v.day] = plans[v.day] || []).push({ ...v, url: j.url });
+    [y, m] = [+v.day.slice(0, 4), +v.day.slice(5, 7) - 1];
+    draw(); close();
+  } catch (err) { $('err').textContent = err instanceof TypeError ? '인터넷 연결을 확인해 주세요' : err.message; }
+  $('ok').disabled = false;
+};
 }
 </script>
 </body>
