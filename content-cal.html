@@ -40,7 +40,14 @@ a.c .no{position:absolute;inset:0;display:grid;place-items:center;padding:16px 4
 .pl .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .two .n{-webkit-line-clamp:1;word-break:break-all}
 .k{display:inline-block;padding:0 6px;border-radius:8px;font-size:9.5px;font-weight:600;line-height:15px;white-space:nowrap;background:#f1f1ef;color:#6b6a67}
-.k.r{background:#dfeaf8;color:#2f62a3}.k.a{background:#e0f0e0;color:#33723a}.k.ad{background:#f9dfde;color:#b04440}
+/* 형식별 파스텔: 릴스 파랑 · 캐러셀 초록 · 광고 분홍 (--p 표시, --pt 글자, --pb 칸 바탕, --pl 점선) */
+.r{--p:#cfe3fa;--pt:#2b5a94;--pb:#f1f7fe;--pl:#a9caee}
+.a{--p:#cdebd3;--pt:#2b6636;--pb:#f0f9f2;--pl:#a3d3ad}
+.ad{--p:#fbd3da;--pt:#9c3a4c;--pb:#fef3f5;--pl:#f0afba}
+.k.r,.k.a,.k.ad,.c .tag.r,.c .tag.a,.c .tag.ad{background:var(--p);color:var(--pt)}
+.c.p.r,.c.p.a,.c.p.ad{background:var(--pb);border-color:var(--pl)}
+a.c.r,a.c.a,a.c.ad{background:var(--pb)}
+a.c.r .no,a.c.a .no,a.c.ad .no{color:var(--pt)}
 .c .tag{position:absolute;right:4px;top:4px;padding:0 5px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff;font-size:9.5px;font-weight:600;line-height:15px}
 .c .plus{position:absolute;right:0;top:0;width:24px;height:22px;border:0;background:none;color:var(--sub);font-size:14px;line-height:1;cursor:pointer}
 .c .plus:hover{color:var(--sky)}
@@ -98,7 +105,8 @@ const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.
 const K = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 let y = today.getFullYear(), m = today.getMonth(), byDay = {}, plans = {};
 const SERVER = 'https://bucket-village.shadowit-en.workers.dev';
-const kind = t => t ? `<span class="k ${({ 릴스: 'r', 캐러셀: 'a', 광고: 'ad' })[t] || ''}">${esc(t)}</span>` : '';
+const cls = t => ({ 릴스: 'r', 캐러셀: 'a', 광고: 'ad' })[t] || '';
+const kind = t => t ? `<span class="k ${cls(t)}">${esc(t)}</span>` : '';
 function draw() {
   document.getElementById('ym').textContent = y + '.' + String(m + 1).padStart(2, '0');
   const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay());
@@ -110,16 +118,16 @@ function draw() {
     const list = byDay[k], tc = +d === +today ? ' t' : '';
     const plan = plans[k] || [];
     if (!list && plan.length) {  /* 아직 안 올린 계획: 두 개까지 보이고 나머지는 +숫자 */
-      h += `<div class="c p${tc}${plan.length > 1 ? ' two' : ''}"><span class="d">${d.getDate()}</span><button type="button" class="plus" data-day="${k}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일에 계획 추가">+</button>` +
+      h += `<div class="c p${tc}${plan.length > 1 ? ' two' : ''} ${plan.every(v => v.type === plan[0].type) ? cls(plan[0].type) : ''}"><span class="d">${d.getDate()}</span><button type="button" class="plus" data-day="${k}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일에 계획 추가">+</button>` +
         plan.slice(0, 2).map(v => `<a class="pl" href="${esc(v.url)}" target="_blank" rel="noopener" title="${esc(v.name)}">${kind(v.type)}<span class="n">${esc(v.name)}</span></a>`).join('') +
         (plan.length > 2 ? `<span class="more">+${plan.length - 2}</span>` : '') + '</div>';
       continue;
     }
     if (!list) { h += `<div class="c${tc}"><span class="d">${d.getDate()}</span></div>`; continue; }
     const x = list.find(v => v.img) || list[0], rest = list.length - 1 + plan.length;
-    h += `<a class="c${tc}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc([...list, ...plan].map(v => v.name).join('\n'))}">` +
+    h += `<a class="c${tc} ${cls(x.type)}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc([...list, ...plan].map(v => v.name).join('\n'))}">` +
       (x.img ? `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">` : `<span class="no">${esc(x.name)}</span>`) +
-      `<span class="d">${d.getDate()}</span>${x.type ? `<span class="tag">${esc(x.type)}</span>` : ''}${rest ? `<span class="more">+${rest}</span>` : ''}</a>`;
+      `<span class="d">${d.getDate()}</span>${x.type ? `<span class="tag ${cls(x.type)}">${esc(x.type)}</span>` : ''}${rest ? `<span class="more">+${rest}</span>` : ''}</a>`;
   }
   document.getElementById('g').innerHTML = h;
 }
